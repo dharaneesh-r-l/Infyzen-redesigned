@@ -9,16 +9,25 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Check,
+  Clock,
+  Copy,
   Mail,
   MapPin,
   Menu,
   Phone,
-  Sparkles,
   X,
 } from 'lucide-react'
-import { partnerBrands, services, type ServiceItem } from './infyzen-data'
+import {
+  companyInfo,
+  partnerBrands,
+  services,
+  type ServiceItem,
+} from './infyzen-data'
+import { ServiceSchematic } from './ServiceSchematic'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -44,13 +53,17 @@ function Brand({ footer = false }: { footer?: boolean }) {
       href="/"
       aria-label="Infyzen Technologies home"
     >
-      <span className="brand-mark" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
+      <span className="brand-logo-wrap" aria-hidden="true">
+        <Image
+          src="/favicon.png"
+          alt=""
+          width={32}
+          height={32}
+          className="brand-logo-img"
+          priority={!footer}
+        />
       </span>
-      <span>
+      <span className="brand-word">
         Infyzen <b>Technologies</b>
       </span>
     </Link>
@@ -111,7 +124,7 @@ function Header() {
             className="nav-cta"
             onClick={() => setOpen(false)}
           >
-            Let&apos;s talk <ArrowUpRight size={15} />
+            Contact <ArrowUpRight size={15} />
           </Link>
         </nav>
       </div>
@@ -136,31 +149,37 @@ function Footer() {
         </div>
         <div className="footer-info">
           <Brand footer />
-          <p>Think Digital, Grow Global.</p>
+          <p>{companyInfo.tagline}</p>
           <a
-            href="https://maps.google.com/?q=Sivananda+Colony,+Coimbatore,+Tamil+Nadu+641012"
+            href={companyInfo.mapsUrl}
             target="_blank"
             rel="noreferrer"
           >
-            <MapPin size={16} /> Sivananda Colony, Coimbatore,
+            <MapPin size={16} /> {companyInfo.addressLine1}
             <br />
-            Tamil Nadu 641012
+            {companyInfo.addressLine2}
           </a>
-          <a href="tel:+919442848828">
-            <Phone size={16} /> +91 94428 48828
-          </a>
-          <a href="tel:+919047777209">
-            <Phone size={16} /> +91 90477 77209
-          </a>
-          <a href="mailto:admin@infyzentechnologies.com">
-            <Mail size={16} /> admin@infyzentechnologies.com
+          {companyInfo.phones.map((p) => (
+            <a href={p.href} key={p.href}>
+              <Phone size={16} /> {p.label}
+            </a>
+          ))}
+          <a href={`mailto:${companyInfo.email}`}>
+            <Mail size={16} /> {companyInfo.email}
           </a>
         </div>
       </div>
+
       <div className="footer-bottom">
-        <span>© 2026 Infyzen Technologies. All rights reserved.</span>
-        <span>Monday to Saturday · 10:00 am – 6:40 pm</span>
-        <a href="#top">Back to top ↑</a>
+        <p>© {new Date().getFullYear()} {companyInfo.name}</p>
+        <div className="footer-links">
+          <Link href="/about">About</Link>
+          <Link href="/services">Services</Link>
+          <Link href="/contact">Contact</Link>
+        </div>
+        <a href="#top" className="footer-top-link">
+          Back to top
+        </a>
       </div>
     </footer>
   )
@@ -174,87 +193,130 @@ function Hero() {
 
       <motion.div
         className="hero-content"
-        initial={{ opacity: 0, y: 26 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       >
         <p className="eyebrow">
-          <span className="status-dot" /> Technology that moves business forward
+          <span className="status-dot" /> Infyzen Technologies · Enterprise Systems
         </p>
         <h1>
-          IT Strategy &amp; Consulting
+          Enterprise
+          <br />
+          infrastructure,
+          <br />
+          built to <span>endure.</span>
         </h1>
         <p className="hero-copy">
-          Infyzen Technologies crafts tailored IT strategies that align with your
-          business objectives. We focus on optimizing technology investments to
-          improve efficiency and drive growth. Our experts help you plan,
-          implement, and innovate with confidence.
+          End-to-end networking, cloud architecture, cybersecurity, surveillance,
+          and industrial automation—engineered in Coimbatore for ambitious
+          organizations.
         </p>
         <div className="hero-actions">
-          <Link href="/it-strategy-solutions" className="button button-lime">
-            Know More <ArrowUpRight size={17} />
+          <Link href="/services" className="button button-lime">
+            Explore capabilities <ArrowUpRight size={17} />
+          </Link>
+          <Link href="/contact" className="text-link">
+            Discuss a project <ArrowRight size={16} />
           </Link>
         </div>
       </motion.div>
 
-      <div className="hero-caption">
-        <span>01 / DIGITAL INFRASTRUCTURE</span>
-        <span>COIMBATORE · INDIA</span>
-      </div>
-      <div className="hero-side-note">
-        INFYZEN TECHNOLOGIES <span>—</span> THINK DIGITAL, GROW GLOBAL
+      <div className="hero-datum-bar">
+        <span>COIMBATORE · TAMIL NADU</span>
+        <span>10 CORE CAPABILITIES</span>
+        <span>THINK DIGITAL, GROW GLOBAL</span>
       </div>
     </section>
   )
 }
 
-function ServicesSection({ compact = false }: { compact?: boolean }) {
-  const shown = compact ? services.slice(0, 6) : services
+function ServicesSection({ full = false }: { full?: boolean }) {
+  const flagship = services[0]
+  const featured = services.slice(1, 5)
+  const catalogue = services.slice(5)
+  const FlagshipIcon = flagship.icon
 
   return (
     <section className="services-section section-pad" id="services">
       <div className="section-head reveal-block">
         <div>
-          <p className="eyebrow">What we do</p>
+          <p className="eyebrow">Capabilities &amp; Systems</p>
           <h2>
-            Technology, made
-            <br className="desktop-break" /> <span>work for you.</span>
+            Technology,
+            <br className="desktop-break" /> architected <span>for scale.</span>
           </h2>
         </div>
         <p className="section-intro">
-          Practical, dependable solutions across the systems your business relies
-          on every day.
+          Ten specialized practice areas spanning core connectivity, perimeter
+          security, enterprise cloud, and intelligent industrial systems.
         </p>
       </div>
 
-      <div className="service-grid">
-        {shown.map((service, index) => {
+      {/* Flagship Split-Screen Feature (01) */}
+      <Link
+        href={`/${flagship.slug}`}
+        className="service-flagship reveal-block"
+      >
+        <div className="service-flagship-copy">
+          <div className="service-meta-row">
+            <span className="service-chapter">{flagship.chapter}</span>
+            <span className="service-discipline">{flagship.discipline}</span>
+          </div>
+          <h3>{flagship.title}</h3>
+          <p>{flagship.detail}</p>
+          <ul className="service-scope-list">
+            {flagship.scope.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <span className="service-link">
+            Explore {flagship.title.toLowerCase()} <ArrowUpRight size={16} />
+          </span>
+        </div>
+        <div className="service-flagship-visual">
+          <span className="service-icon-badge">
+            <FlagshipIcon size={18} />
+          </span>
+          <ServiceSchematic slug={flagship.slug} />
+        </div>
+      </Link>
+
+      {/* Asymmetrical Architectural Grid (02 - 05) */}
+      <div className="service-asymmetric-grid">
+        {featured.map((service, idx) => {
           const Icon = service.icon
-          const idxLabel = index + 1 < 10 ? `0${index + 1}` : `${index + 1}`
+          const isWide = idx === 0 || idx === 3
           return (
             <Link
               href={`/${service.slug}`}
-              className={`service-card stagger-card service-card-${index + 1}`}
+              className={`service-arch-card stagger-card ${
+                isWide ? 'is-wide' : 'is-compact'
+              }`}
               key={service.slug}
             >
-              <div className="service-visual">
-                <div
-                  className="service-visual-img"
-                  style={{
-                    backgroundImage: `url(https://images.unsplash.com/${service.image}?auto=format&fit=crop&w=1000&q=80)`,
-                  }}
-                />
-                <div className="service-visual-scrim" />
-                <span className="service-index">{idxLabel}</span>
-                <span className="service-icon">
-                  <Icon size={19} />
-                </span>
+              <div className="service-arch-visual">
+                <ServiceSchematic slug={service.slug} />
               </div>
-              <div className="service-copy">
+              <div className="service-arch-body">
+                <div className="service-meta-row">
+                  <span className="service-chapter">{service.chapter}</span>
+                  <span className="service-discipline">{service.discipline}</span>
+                  <span className="service-icon-inline">
+                    <Icon size={16} />
+                  </span>
+                </div>
                 <h3>{service.title}</h3>
-                <p>{service.summary}</p>
+                <p>{full ? service.detail : service.summary}</p>
+                {full && (
+                  <ul className="service-scope-list">
+                    {service.scope.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
                 <span className="service-link">
-                  Explore service <ArrowUpRight size={16} />
+                  View specification <ArrowUpRight size={15} />
                 </span>
               </div>
             </Link>
@@ -262,10 +324,43 @@ function ServicesSection({ compact = false }: { compact?: boolean }) {
         })}
       </div>
 
-      {compact && (
+      {/* Numbered Architectural Index (06 - 10) */}
+      <div className="service-index-block reveal-block">
+        <div className="service-index-header">
+          <p className="eyebrow">Specialized Systems · 06–10</p>
+          <span>Full-spectrum physical &amp; operational technology</span>
+        </div>
+        <div className="service-index-list">
+          {catalogue.map((service) => {
+            const Icon = service.icon
+            return (
+              <Link
+                href={`/${service.slug}`}
+                key={service.slug}
+                className="service-index-row"
+              >
+                <span className="service-chapter">{service.chapter}</span>
+                <div className="service-index-main">
+                  <div className="service-index-title">
+                    <Icon size={17} />
+                    <h3>{service.title}</h3>
+                  </div>
+                  <p>{full ? service.detail : service.summary}</p>
+                </div>
+                <span className="service-discipline">{service.discipline}</span>
+                <span className="service-index-arrow" aria-hidden="true">
+                  <ArrowUpRight size={17} />
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+      </div>
+
+      {!full && (
         <div className="center-action">
           <Link href="/services" className="button button-outline">
-            Explore all services <ArrowRight size={16} />
+            View full capabilities directory <ArrowRight size={16} />
           </Link>
         </div>
       )}
@@ -305,8 +400,14 @@ function Partners() {
       aria-labelledby="partners-title"
     >
       <div className="partners-head reveal-block">
-        <p className="eyebrow">Technology relationships</p>
-        <h2 id="partners-title">Brands We&apos;ve Worked With</h2>
+        <div>
+          <p className="eyebrow">Technology Ecosystem</p>
+          <h2 id="partners-title">Brands We&apos;ve Worked With</h2>
+        </div>
+        <p className="partners-sub">
+          Hardware and security platforms deployed across enterprise networking,
+          surveillance, firewalling, and access control engagements.
+        </p>
       </div>
       <ul className="partner-grid">
         {partnerBrands.map((brand) => (
@@ -320,6 +421,7 @@ function Partners() {
                 sizes="(max-width: 640px) 42vw, (max-width: 960px) 28vw, 210px"
               />
             </div>
+            <span className="partner-name">{brand.name}</span>
           </li>
         ))}
       </ul>
@@ -331,6 +433,14 @@ function AboutBlock() {
   return (
     <section className="about-block">
       <div className="about-art reveal-block">
+        <div className="about-brand-seal">
+          <Image
+            src="/favicon.png"
+            alt="Infyzen Technologies emblem"
+            width={56}
+            height={56}
+          />
+        </div>
         <div className="about-wordmark">
           <span>INFYZEN</span>
           <span>TECHNOLOGIES</span>
@@ -348,12 +458,7 @@ function AboutBlock() {
           <br />
           <span>Infyzen Technologies.</span>
         </h2>
-        <p>
-          We are committed to empowering businesses with technology solutions that
-          drive growth, efficiency and security. Founded with a vision to deliver
-          reliable, future-ready IT services, we create customized solutions for
-          the challenges of modern enterprises.
-        </p>
+        <p>{companyInfo.description}</p>
         <Link href="/about" className="button button-outline">
           More about us <ArrowUpRight size={16} />
         </Link>
@@ -363,7 +468,19 @@ function AboutBlock() {
 }
 
 function Enquiry() {
-  const [sent, setSent] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'opened' | 'error'>('idle')
+  const [errorMsg, setErrorMsg] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(companyInfo.email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   return (
     <section className="enquiry section-pad" id="enquiry">
@@ -372,28 +489,54 @@ function Enquiry() {
         <h2>
           Make an <span>enquiry.</span>
         </h2>
-        <p>Tell us a little about what you need. We&apos;ll be in touch.</p>
+        <p>
+          Share your contact details and requirements. Submitting prepares a
+          pre-addressed email in your default mail application.
+        </p>
       </div>
       <form
         className="enquiry-form reveal-block"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
           const data = new FormData(e.currentTarget)
-          const subject = encodeURIComponent(
-            `Website enquiry from ${data.get('name')}`,
-          )
+          const name = String(data.get('name') ?? '').trim()
+          const phone = String(data.get('phone') ?? '').trim()
+          const email = String(data.get('email') ?? '').trim()
+          const notes = String(data.get('notes') ?? '').trim()
+
+          if (name.length < 2) {
+            setStatus('error')
+            setErrorMsg('Please enter your full name.')
+            return
+          }
+          if (phone.replace(/\D/g, '').length < 7) {
+            setStatus('error')
+            setErrorMsg('Please enter a valid contact number.')
+            return
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setStatus('error')
+            setErrorMsg('Please enter a valid email address.')
+            return
+          }
+
+          setErrorMsg('')
+          const subject = encodeURIComponent(`Website enquiry from ${name}`)
           const body = encodeURIComponent(
-            `Name: ${data.get('name')}\nPhone: ${data.get('phone')}\nEmail: ${data.get('email')}`,
+            `Name: ${name}\nPhone: ${phone}\nEmail: ${email}${
+              notes ? `\nRequirement: ${notes}` : ''
+            }`,
           )
-          window.location.href = `mailto:admin@infyzentechnologies.com?subject=${subject}&body=${body}`
-          setSent(true)
+          window.location.href = `mailto:${companyInfo.email}?subject=${subject}&body=${body}`
+          setStatus('opened')
         }}
       >
         <label>
-          Your name
+          Full name
           <input
             name="name"
-            placeholder="Jane Smith"
+            placeholder="Enter your name"
             autoComplete="name"
             required
           />
@@ -403,7 +546,7 @@ function Enquiry() {
           <input
             name="phone"
             type="tel"
-            placeholder="+91 00000 00000"
+            placeholder="Enter your phone number"
             autoComplete="tel"
             required
           />
@@ -413,17 +556,55 @@ function Enquiry() {
           <input
             name="email"
             type="email"
-            placeholder="you@company.com"
+            placeholder="Enter your business email"
             autoComplete="email"
             required
           />
         </label>
-        <button className="button button-lime" type="submit">
-          {sent ? 'Open your email app' : 'Send enquiry'}{' '}
-          <ArrowUpRight size={16} />
-        </button>
+        <label>
+          Requirement (optional)
+          <input
+            name="notes"
+            placeholder="Networking, cloud, firewall, surveillance..."
+          />
+        </label>
+
+        {status === 'error' && (
+          <p className="form-feedback is-error" role="alert">
+            {errorMsg}
+          </p>
+        )}
+
+        {status === 'opened' && (
+          <p className="form-feedback is-info" role="status">
+            Your email application should open with your enquiry details. If it
+            did not open automatically, email{' '}
+            <a href={`mailto:${companyInfo.email}`}>{companyInfo.email}</a>.
+          </p>
+        )}
+
+        <div className="form-actions">
+          <button className="button button-lime" type="submit">
+            Open email client <ArrowUpRight size={16} />
+          </button>
+          <button
+            type="button"
+            className="button button-outline"
+            onClick={handleCopyEmail}
+          >
+            {copied ? (
+              <>
+                <Check size={15} /> Email copied
+              </>
+            ) : (
+              <>
+                <Copy size={15} /> Copy {companyInfo.email}
+              </>
+            )}
+          </button>
+        </div>
         <span className="form-note">
-          Your email app will open with your enquiry details.
+          Direct mailto handoff — no form data is stored on this site.
         </span>
       </form>
     </section>
@@ -434,17 +615,21 @@ function HomePage() {
   return (
     <>
       <Hero />
-      <div className="ticker" aria-label="Services">
+      <div className="ticker" aria-label="Core capabilities">
         <div className="ticker-track">
           {[
-            'Network infrastructure',
+            'Networking solutions',
             'Cloud systems',
-            'Cybersecurity',
-            'Business technology',
-            'Network infrastructure',
+            'Firewall & security',
+            'Surveillance systems',
+            'Infrastructure engineering',
+            'Industrial IoT',
+            'Networking solutions',
             'Cloud systems',
-            'Cybersecurity',
-            'Business technology',
+            'Firewall & security',
+            'Surveillance systems',
+            'Infrastructure engineering',
+            'Industrial IoT',
           ].map((item, i) => (
             <span key={i}>
               <i />
@@ -453,7 +638,7 @@ function HomePage() {
           ))}
         </div>
       </div>
-      <ServicesSection compact />
+      <ServicesSection />
       <NetworkFeature />
       <Partners />
       <AboutBlock />
@@ -540,12 +725,12 @@ function ServicesPage() {
             <span>Real-world impact.</span>
           </h1>
           <p>
-            Explore the technology services that help businesses operate, connect
-            and grow.
+            Explore the ten technology domains that help businesses operate,
+            connect, and grow securely.
           </p>
         </motion.div>
       </section>
-      <ServicesSection />
+      <ServicesSection full />
       <Enquiry />
     </>
   )
@@ -582,38 +767,38 @@ function ContactPage() {
           </h2>
         </div>
         <div className="contact-list reveal-block">
-          <a
-            href="https://maps.google.com/?q=Sivananda+Colony,+Coimbatore,+Tamil+Nadu+641012"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href={companyInfo.mapsUrl} target="_blank" rel="noreferrer">
             <MapPin />
             <span>
-              <b>Address</b>Sivananda Colony, Coimbatore,
+              <b>Address</b>
+              {companyInfo.addressLine1}
               <br />
-              Tamil Nadu 641012
+              {companyInfo.addressLine2}
             </span>
           </a>
-          <a href="tel:+919442848828">
+          <a href={companyInfo.phones[0].href}>
             <Phone />
             <span>
-              <b>Call us</b>+91 94428 48828
+              <b>Call us</b>
+              {companyInfo.phones[0].label}
               <br />
-              +91 90477 77209
+              {companyInfo.phones[1].label}
             </span>
           </a>
-          <a href="mailto:admin@infyzentechnologies.com">
+          <a href={`mailto:${companyInfo.email}`}>
             <Mail />
             <span>
-              <b>Email</b>admin@infyzentechnologies.com
+              <b>Email</b>
+              {companyInfo.email}
             </span>
           </a>
           <div>
-            <Sparkles />
+            <Clock />
             <span>
-              <b>Opening hours</b>Monday to Saturday
+              <b>Opening hours</b>
+              {companyInfo.hours.days}
               <br />
-              10:00 am – 6:40 pm
+              {companyInfo.hours.time}
             </span>
           </div>
         </div>
@@ -624,15 +809,16 @@ function ContactPage() {
 
 function ServiceDetail({ service }: { service: ServiceItem }) {
   const Icon = service.icon
+  const idx = services.findIndex((s) => s.slug === service.slug)
+  const prevService = services[(idx - 1 + services.length) % services.length]
+  const nextService = services[(idx + 1) % services.length]
+
   return (
     <>
       <section className="detail-hero">
-        <div
-          className="detail-image"
-          style={{
-            backgroundImage: `linear-gradient(90deg, rgba(19,25,31,.98) 8%, rgba(19,25,31,.76) 58%, rgba(19,25,31,.28)), url(https://images.unsplash.com/${service.image}?auto=format&fit=crop&w=1800&q=85)`,
-          }}
-        />
+        <div className="detail-schematic-bg">
+          <ServiceSchematic slug={service.slug} />
+        </div>
         <ServiceDetail3D slug={service.slug} />
         <motion.div
           className="detail-copy"
@@ -640,35 +826,59 @@ function ServiceDetail({ service }: { service: ServiceItem }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
         >
+          <Link href="/services" className="breadcrumb-link">
+            <ArrowLeft size={14} /> All capabilities
+          </Link>
           <p className="eyebrow">
-            <Icon size={16} /> Infyzen Technologies · Services
+            <Icon size={16} /> {service.chapter} · {service.discipline}
           </p>
           <h1>
             {service.title}
             <span>.</span>
           </h1>
           <p>{service.detail}</p>
+          <ul className="service-scope-list">
+            {service.scope.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
           <Link href="/contact" className="button button-lime">
             Discuss your requirements <ArrowUpRight size={16} />
           </Link>
         </motion.div>
       </section>
+
       <section className="detail-support section-pad">
-        <p className="eyebrow">A considered approach</p>
-        <h2>
-          Built for the way
-          <br />
-          <span>your business works.</span>
-        </h2>
-        <p>
-          {service.summary} Our team works with you to understand your
-          requirements and identify a practical solution for your environment.
-        </p>
-        <Link href="/services" className="text-link">
-          Explore all services <ArrowRight size={16} />
-        </Link>
+        <div className="detail-support-inner">
+          <div>
+            <p className="eyebrow">A considered approach</p>
+            <h2>
+              Built for the way
+              <br />
+              <span>your business works.</span>
+            </h2>
+            <p>
+              {service.summary} Our team works with you to understand your
+              requirements and identify a practical solution for your
+              environment.
+            </p>
+          </div>
+          <div className="detail-pager">
+            <Link href={`/${prevService.slug}`} className="detail-pager-link">
+              <small>Previous capability</small>
+              <span>
+                <ArrowLeft size={15} /> {prevService.title}
+              </span>
+            </Link>
+            <Link href={`/${nextService.slug}`} className="detail-pager-link">
+              <small>Next capability</small>
+              <span>
+                {nextService.title} <ArrowRight size={15} />
+              </span>
+            </Link>
+          </div>
+        </div>
       </section>
-      <ServicesSection compact />
       <Enquiry />
     </>
   )
@@ -687,13 +897,13 @@ export default function InfyzenSite({ page }: { page?: string }) {
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('.reveal-block').forEach((el) => {
         gsap.from(el, {
-          y: 28,
+          y: 24,
           opacity: 0,
-          duration: 0.75,
+          duration: 0.7,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: el,
-            start: 'top 86%',
+            start: 'top 88%',
             once: true,
           },
         })
@@ -702,14 +912,14 @@ export default function InfyzenSite({ page }: { page?: string }) {
       const serviceCards = gsap.utils.toArray<HTMLElement>('.stagger-card')
       if (serviceCards.length > 0) {
         gsap.from(serviceCards, {
-          y: 26,
+          y: 22,
           opacity: 0,
-          duration: 0.65,
+          duration: 0.6,
           stagger: 0.08,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: serviceCards[0],
-            start: 'top 85%',
+            start: 'top 86%',
             once: true,
           },
         })
@@ -718,14 +928,14 @@ export default function InfyzenSite({ page }: { page?: string }) {
       const partnerItems = gsap.utils.toArray<HTMLElement>('.stagger-partner')
       if (partnerItems.length > 0) {
         gsap.from(partnerItems, {
-          y: 16,
+          y: 14,
           opacity: 0,
-          duration: 0.5,
-          stagger: 0.04,
+          duration: 0.45,
+          stagger: 0.03,
           ease: 'power2.out',
           scrollTrigger: {
             trigger: partnerItems[0],
-            start: 'top 88%',
+            start: 'top 90%',
             once: true,
           },
         })
@@ -744,7 +954,7 @@ export default function InfyzenSite({ page }: { page?: string }) {
           key={page || 'home'}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.28 }}
         >
           {!page ? (
             <HomePage />

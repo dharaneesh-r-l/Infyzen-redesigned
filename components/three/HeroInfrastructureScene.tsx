@@ -5,130 +5,189 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useSceneCapabilities } from './useWebGLSupport'
 
-interface RackSpec {
+interface TowerSpec {
   position: [number, number, number]
   size: [number, number, number]
   rotationY: number
-  bladeCount: number
-  accentIntensity: number
+  fins: number
+  hasGlassBay: boolean
+  accentLevel: number
 }
 
-const SERVER_RACKS: RackSpec[] = [
-  // Primary central infrastructure monolith
-  { position: [2.35, 1.35, -0.4], size: [1.05, 3.3, 0.95], rotationY: -0.38, bladeCount: 7, accentIntensity: 1.4 },
-  // Flanking secondary racks
-  { position: [3.75, 1.05, -1.25], size: [0.88, 2.65, 0.85], rotationY: -0.42, bladeCount: 5, accentIntensity: 1.1 },
-  { position: [1.15, 0.95, -1.65], size: [0.85, 2.4, 0.82], rotationY: -0.25, bladeCount: 5, accentIntensity: 1.0 },
-  { position: [4.65, 0.8, 0.25], size: [0.78, 2.05, 0.78], rotationY: -0.55, bladeCount: 4, accentIntensity: 0.95 },
-  { position: [2.85, 0.68, 1.35], size: [0.74, 1.75, 0.74], rotationY: -0.3, bladeCount: 4, accentIntensity: 0.9 },
+const ARCHITECTURAL_TOWERS: TowerSpec[] = [
+  // Primary central infrastructure core
+  {
+    position: [2.45, 1.55, -0.35],
+    size: [1.18, 3.6, 1.05],
+    rotationY: -0.36,
+    fins: 8,
+    hasGlassBay: true,
+    accentLevel: 1.15,
+  },
+  // Flanking structural monoliths
+  {
+    position: [3.95, 1.25, -1.35],
+    size: [0.95, 2.95, 0.9],
+    rotationY: -0.44,
+    fins: 6,
+    hasGlassBay: true,
+    accentLevel: 0.85,
+  },
+  {
+    position: [1.05, 1.1, -1.75],
+    size: [0.92, 2.65, 0.88],
+    rotationY: -0.22,
+    fins: 6,
+    hasGlassBay: false,
+    accentLevel: 0.75,
+  },
+  {
+    position: [4.85, 0.9, 0.35],
+    size: [0.84, 2.2, 0.82],
+    rotationY: -0.56,
+    fins: 5,
+    hasGlassBay: false,
+    accentLevel: 0.65,
+  },
+  {
+    position: [2.9, 0.78, 1.45],
+    size: [0.8, 1.95, 0.78],
+    rotationY: -0.28,
+    fins: 4,
+    hasGlassBay: true,
+    accentLevel: 0.7,
+  },
 ]
 
-const CONDUIT_POINTS: [number, number, number][][] = [
+const CONDUIT_PATHS: [number, number, number][][] = [
   [
-    [-1.4, -0.25, 1.6],
-    [0.5, 0.15, 0.8],
-    [1.8, 0.85, 0.15],
-    [2.35, 1.5, -0.4],
+    [-1.8, -0.22, 1.75],
+    [0.45, 0.1, 0.95],
+    [1.85, 0.85, 0.15],
+    [2.45, 1.45, -0.35],
   ],
   [
-    [2.35, 1.9, -0.4],
-    [3.1, 2.25, -0.9],
-    [3.75, 1.65, -1.25],
-    [5.2, 0.4, -2.1],
+    [2.45, 2.1, -0.35],
+    [3.25, 2.4, -0.95],
+    [3.95, 1.75, -1.35],
+    [5.4, 0.35, -2.2],
   ],
   [
-    [1.15, 1.4, -1.65],
-    [1.75, 1.95, -1.1],
-    [2.35, 1.45, -0.4],
-    [2.85, 0.95, 1.35],
+    [1.05, 1.55, -1.75],
+    [1.75, 2.05, -1.1],
+    [2.45, 1.55, -0.35],
+    [2.9, 0.95, 1.45],
   ],
   [
-    [0.1, -0.25, -1.9],
-    [0.85, 0.45, -1.75],
-    [1.15, 1.15, -1.65],
-    [2.35, 2.35, -0.4],
+    [0.05, -0.22, -2.0],
+    [0.75, 0.45, -1.85],
+    [1.05, 1.25, -1.75],
+    [2.45, 2.55, -0.35],
   ],
   [
-    [2.35, 0.6, -0.4],
-    [3.55, 0.35, 0.05],
-    [4.65, 1.1, 0.25],
-    [5.8, 0.2, 1.1],
-  ],
-  [
-    [2.85, 0.45, 1.35],
-    [1.4, 0.1, 1.9],
-    [-0.4, -0.22, 2.2],
+    [2.45, 0.55, -0.35],
+    [3.65, 0.32, 0.1],
+    [4.85, 1.15, 0.35],
+    [6.0, 0.18, 1.15],
   ],
 ]
 
-function ServerMonolith({ spec, index }: { spec: RackSpec; index: number }) {
-  const bladesRef = useRef<THREE.Group>(null)
+function ArchitecturalMonolith({
+  spec,
+  index,
+}: {
+  spec: TowerSpec
+  index: number
+}) {
+  const channelsRef = useRef<THREE.Group>(null)
   const [w, h, d] = spec.size
 
-  const bladeOffsets = useMemo(() => {
+  const finOffsets = useMemo(() => {
     const offsets: number[] = []
-    const step = (h * 0.72) / Math.max(1, spec.bladeCount - 1)
-    const start = -(h * 0.34)
-    for (let i = 0; i < spec.bladeCount; i++) {
+    const step = (h * 0.74) / Math.max(1, spec.fins - 1)
+    const start = -(h * 0.35)
+    for (let i = 0; i < spec.fins; i++) {
       offsets.push(start + i * step)
     }
     return offsets
-  }, [h, spec.bladeCount])
+  }, [h, spec.fins])
 
   useFrame(({ clock }) => {
-    if (!bladesRef.current) return
+    if (!channelsRef.current) return
     const t = clock.getElapsedTime()
-    bladesRef.current.children.forEach((child, i) => {
+    channelsRef.current.children.forEach((child, i) => {
       const mesh = child as THREE.Mesh
       const mat = mesh.material as THREE.MeshStandardMaterial
-      const pulse = 0.65 + 0.35 * Math.sin(t * 1.8 + index * 1.1 + i * 0.7)
-      mat.emissiveIntensity = spec.accentIntensity * pulse
+      // Subtle, restrained architectural pulse
+      const wave = 0.72 + 0.28 * Math.sin(t * 1.15 + index * 0.9 + i * 0.55)
+      mat.emissiveIntensity = spec.accentLevel * wave
     })
   })
 
   return (
     <group position={spec.position} rotation={[0, spec.rotationY, 0]}>
-      {/* Main brushed obsidian-steel chassis */}
-      <mesh castShadow receiveShadow>
+      {/* Main brushed-graphite structural core */}
+      <mesh>
         <boxGeometry args={[w, h, d]} />
         <meshStandardMaterial
-          color="#1b232b"
-          metalness={0.82}
-          roughness={0.28}
+          color="#1a2128"
+          metalness={0.86}
+          roughness={0.26}
         />
       </mesh>
 
-      {/* Recessed front glass/dark bay */}
-      <mesh position={[0, 0, d * 0.5 + 0.005]}>
-        <planeGeometry args={[w * 0.84, h * 0.88]} />
-        <meshStandardMaterial
-          color="#11171d"
-          metalness={0.65}
-          roughness={0.22}
-        />
-      </mesh>
+      {/* Architectural vertical steel corner pilasters */}
+      {[-1, 1].map((sx) =>
+        [-1, 1].map((sz) => (
+          <mesh
+            key={`${sx}-${sz}`}
+            position={[sx * (w * 0.49), 0, sz * (d * 0.49)]}
+          >
+            <boxGeometry args={[0.045, h + 0.04, 0.045]} />
+            <meshStandardMaterial
+              color="#3a4754"
+              metalness={0.92}
+              roughness={0.18}
+            />
+          </mesh>
+        )),
+      )}
 
-      {/* Architectural lime top crown trim */}
-      <mesh position={[0, h * 0.5 + 0.012, 0]}>
-        <boxGeometry args={[w * 0.96, 0.02, d * 0.96]} />
+      {/* Translucent smoked-glass front bay */}
+      {spec.hasGlassBay && (
+        <mesh position={[0, 0, d * 0.5 + 0.008]}>
+          <planeGeometry args={[w * 0.82, h * 0.88]} />
+          <meshStandardMaterial
+            color="#0f151b"
+            metalness={0.55}
+            roughness={0.14}
+            transparent
+            opacity={0.84}
+          />
+        </mesh>
+      )}
+
+      {/* Crown architectural cap */}
+      <mesh position={[0, h * 0.5 + 0.025, 0]}>
+        <boxGeometry args={[w * 1.03, 0.04, d * 1.03]} />
         <meshStandardMaterial
-          color="#28343f"
-          metalness={0.85}
+          color="#2c3742"
+          metalness={0.9}
           roughness={0.2}
         />
       </mesh>
 
-      {/* Illuminated fiber-optic server blades */}
-      <group ref={bladesRef}>
-        {bladeOffsets.map((yOffset, i) => (
-          <mesh key={i} position={[0, yOffset, d * 0.5 + 0.015]}>
-            <boxGeometry args={[w * 0.68, 0.026, 0.016]} />
+      {/* Recessed horizontal datum channels */}
+      <group ref={channelsRef}>
+        {finOffsets.map((yOffset, i) => (
+          <mesh key={i} position={[0, yOffset, d * 0.5 + 0.016]}>
+            <boxGeometry args={[w * 0.7, 0.018, 0.012]} />
             <meshStandardMaterial
-              color="#9bd400"
-              emissive="#9bd400"
-              emissiveIntensity={spec.accentIntensity}
-              roughness={0.2}
-              metalness={0.1}
+              color={i % 3 === 0 ? '#9bd400' : '#4f6272'}
+              emissive={i % 3 === 0 ? '#9bd400' : '#354857'}
+              emissiveIntensity={i % 3 === 0 ? spec.accentLevel : 0.35}
+              roughness={0.25}
+              metalness={0.3}
             />
           </mesh>
         ))}
@@ -137,31 +196,75 @@ function ServerMonolith({ spec, index }: { spec: RackSpec; index: number }) {
   )
 }
 
-function NetworkConduitsAndPackets() {
-  const packetCount = 36
+function StructuralPortalFrames() {
+  const frames = useMemo(() => [-1.8, 0.2, 2.2], [])
+  return (
+    <group position={[2.6, 0, -0.3]} rotation={[0, -0.35, 0]}>
+      {frames.map((z, i) => (
+        <group key={i} position={[0, 1.85, z]}>
+          {/* Overhead steel beam */}
+          <mesh position={[0, 1.95, 0]}>
+            <boxGeometry args={[5.6, 0.045, 0.06]} />
+            <meshStandardMaterial
+              color="#2b3640"
+              metalness={0.88}
+              roughness={0.24}
+            />
+          </mesh>
+          {/* Left & right structural columns */}
+          <mesh position={[-2.78, -0.1, 0]}>
+            <boxGeometry args={[0.05, 4.1, 0.06]} />
+            <meshStandardMaterial
+              color="#25303a"
+              metalness={0.85}
+              roughness={0.28}
+            />
+          </mesh>
+          <mesh position={[2.78, -0.1, 0]}>
+            <boxGeometry args={[0.05, 4.1, 0.06]} />
+            <meshStandardMaterial
+              color="#25303a"
+              metalness={0.85}
+              roughness={0.28}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+function FiberConduitsAndPulses() {
+  const pulseCount = 24
   const instancedRef = useRef<THREE.InstancedMesh>(null)
   const dummy = useMemo(() => new THREE.Object3D(), [])
+  const tangent = useMemo(() => new THREE.Vector3(), [])
+  const up = useMemo(() => new THREE.Vector3(0, 1, 0), [])
+  const quat = useMemo(() => new THREE.Quaternion(), [])
 
   const curves = useMemo(
     () =>
-      CONDUIT_POINTS.map(
-        (pts) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))),
+      CONDUIT_PATHS.map(
+        (pts) =>
+          new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))),
       ),
     [],
   )
 
   const tubeGeometries = useMemo(
-    () => curves.map((curve) => new THREE.TubeGeometry(curve, 48, 0.014, 8, false)),
+    () =>
+      curves.map(
+        (curve) => new THREE.TubeGeometry(curve, 40, 0.011, 6, false),
+      ),
     [curves],
   )
 
-  const packetSeeds = useMemo(
+  const seeds = useMemo(
     () =>
-      Array.from({ length: packetCount }, (_, i) => ({
+      Array.from({ length: pulseCount }, (_, i) => ({
         curveIndex: i % curves.length,
-        offset: (i / packetCount) + (i % 3) * 0.11,
-        speed: 0.14 + (i % 5) * 0.035,
-        scale: i % 3 === 0 ? 1.25 : 0.85,
+        offset: i / pulseCount + (i % 3) * 0.09,
+        speed: 0.09 + (i % 4) * 0.025,
       })),
     [curves.length],
   )
@@ -177,12 +280,17 @@ function NetworkConduitsAndPackets() {
     if (!mesh) return
     const t = clock.getElapsedTime()
 
-    for (let i = 0; i < packetCount; i++) {
-      const seed = packetSeeds[i]
+    for (let i = 0; i < pulseCount; i++) {
+      const seed = seeds[i]
       const u = (t * seed.speed + seed.offset) % 1
-      const point = curves[seed.curveIndex].getPointAt(u)
+      const curve = curves[seed.curveIndex]
+      const point = curve.getPointAt(u)
+      tangent.copy(curve.getTangentAt(u)).normalize()
+      quat.setFromUnitVectors(up, tangent)
+
       dummy.position.copy(point)
-      dummy.scale.setScalar(seed.scale)
+      dummy.quaternion.copy(quat)
+      dummy.scale.set(1, 1, 1)
       dummy.updateMatrix()
       mesh.setMatrixAt(i, dummy.matrix)
     }
@@ -194,36 +302,46 @@ function NetworkConduitsAndPackets() {
       {tubeGeometries.map((geo, idx) => (
         <mesh key={idx} geometry={geo}>
           <meshStandardMaterial
-            color={idx % 2 === 0 ? '#4d6b18' : '#2f3d4a'}
-            emissive={idx % 2 === 0 ? '#9bd400' : '#3d586e'}
-            emissiveIntensity={idx % 2 === 0 ? 0.45 : 0.22}
+            color={idx % 2 === 0 ? '#3e5418' : '#2b3946'}
+            emissive={idx % 2 === 0 ? '#9bd400' : '#385064'}
+            emissiveIntensity={idx % 2 === 0 ? 0.34 : 0.16}
             roughness={0.35}
-            metalness={0.5}
+            metalness={0.65}
           />
         </mesh>
       ))}
 
-      <instancedMesh ref={instancedRef} args={[undefined, undefined, packetCount]}>
-        <sphereGeometry args={[0.042, 10, 10]} />
+      <instancedMesh
+        ref={instancedRef}
+        args={[undefined, undefined, pulseCount]}
+      >
+        <capsuleGeometry args={[0.018, 0.11, 4, 6]} />
         <meshBasicMaterial color="#b6ec24" toneMapped={false} />
       </instancedMesh>
     </group>
   )
 }
 
-function ArchitecturalFloor() {
+function ArchitecturalDatumPlane() {
   return (
-    <group position={[1.8, -0.3, -0.2]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[26, 26]} />
-        <meshStandardMaterial color="#13181d" roughness={0.85} metalness={0.2} />
+    <group position={[2.1, -0.32, -0.2]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[28, 28]} />
+        <meshStandardMaterial
+          color="#12171c"
+          roughness={0.82}
+          metalness={0.28}
+        />
       </mesh>
-      <gridHelper args={[24, 32, '#3a4f1b', '#222c36']} position={[0, 0.01, 0]} />
+      <gridHelper
+        args={[26, 36, '#2f4018', '#1e2730']}
+        position={[0, 0.01, 0]}
+      />
     </group>
   )
 }
 
-function CameraRig({ isMobile }: { isMobile: boolean }) {
+function CameraChoreography({ isMobile }: { isMobile: boolean }) {
   const { camera } = useThree()
   const pointer = useRef({ x: 0, y: 0 })
   const scrollProgress = useRef(0)
@@ -234,10 +352,14 @@ function CameraRig({ isMobile }: { isMobile: boolean }) {
       pointer.current.y = (e.clientY / window.innerHeight - 0.5) * 2
     }
     const onScroll = () => {
-      const maxScroll = Math.max(window.innerHeight, 700)
-      scrollProgress.current = Math.min(1, Math.max(0, window.scrollY / maxScroll))
+      const maxScroll = Math.max(window.innerHeight, 720)
+      scrollProgress.current = Math.min(
+        1,
+        Math.max(0, window.scrollY / maxScroll),
+      )
     }
 
+    onScroll()
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
@@ -247,26 +369,28 @@ function CameraRig({ isMobile }: { isMobile: boolean }) {
   }, [])
 
   useFrame((_, delta) => {
-    const baseX = isMobile ? 2.2 : 0.45
-    const baseY = isMobile ? 2.5 : 2.15
-    const baseZ = isMobile ? 7.4 : 6.4
+    const baseX = isMobile ? 2.2 : 0.35
+    const baseY = isMobile ? 2.45 : 2.05
+    const baseZ = isMobile ? 7.5 : 6.45
 
-    const targetX = baseX + pointer.current.x * 0.45 + scrollProgress.current * 0.85
-    const targetY = baseY - pointer.current.y * 0.28 + scrollProgress.current * 0.65
-    const targetZ = baseZ - scrollProgress.current * 1.4
+    const s = scrollProgress.current
+    const targetX = baseX + pointer.current.x * 0.36 + s * 1.15
+    const targetY = baseY - pointer.current.y * 0.22 + s * 0.72
+    const targetZ = baseZ - s * 1.55
 
-    const damp = 1 - Math.exp(-3.2 * delta)
+    const damp = 1 - Math.exp(-3.0 * delta)
     camera.position.x += (targetX - camera.position.x) * damp
     camera.position.y += (targetY - camera.position.y) * damp
     camera.position.z += (targetZ - camera.position.z) * damp
-    camera.lookAt(isMobile ? 2.4 : 2.2, 1.15, -0.35)
+    camera.lookAt(isMobile ? 2.45 : 2.35, 1.25 - s * 0.15, -0.35)
   })
 
   return null
 }
 
 export default function HeroInfrastructureScene() {
-  const { containerRef, canRender3D, inView, isMobile } = useSceneCapabilities()
+  const { containerRef, canRender3D, inView, isMobile } =
+    useSceneCapabilities()
 
   return (
     <div ref={containerRef} className="hero-canvas-layer" aria-hidden="true">
@@ -276,24 +400,42 @@ export default function HeroInfrastructureScene() {
           shadows={false}
           dpr={isMobile ? [1, 1.25] : [1, 1.5]}
           frameloop={inView ? 'always' : 'demand'}
-          camera={{ position: [0.45, 2.15, 6.4], fov: 42, near: 0.1, far: 40 }}
-          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          camera={{ position: [0.35, 2.05, 6.45], fov: 40, near: 0.1, far: 42 }}
+          gl={{
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance',
+          }}
           style={{ position: 'absolute', inset: 0 }}
         >
-          <fog attach="fog" args={['#151a1f', 6.5, 16]} />
-          <ambientLight intensity={0.45} color="#c8d6df" />
-          <directionalLight position={[-4, 7, 5]} intensity={1.35} color="#e6f0f5" />
-          <directionalLight position={[6, 4, -4]} intensity={1.1} color="#9bd400" />
-          <pointLight position={[2.4, 2.4, 0.8]} intensity={3.2} distance={7.5} color="#9bd400" />
+          <fog attach="fog" args={['#14191e', 6.5, 16.5]} />
+          <ambientLight intensity={0.42} color="#c2d0db" />
+          <directionalLight
+            position={[-4, 8, 5]}
+            intensity={1.4}
+            color="#e8f0f5"
+          />
+          <directionalLight
+            position={[6, 4, -4]}
+            intensity={0.95}
+            color="#9bd400"
+          />
+          <pointLight
+            position={[2.5, 2.6, 1.1]}
+            intensity={2.6}
+            distance={8}
+            color="#9bd400"
+          />
 
-          <CameraRig isMobile={isMobile} />
-          <ArchitecturalFloor />
+          <CameraChoreography isMobile={isMobile} />
+          <ArchitecturalDatumPlane />
+          <StructuralPortalFrames />
 
           <group>
-            {SERVER_RACKS.map((rack, index) => (
-              <ServerMonolith key={index} spec={rack} index={index} />
+            {ARCHITECTURAL_TOWERS.map((tower, index) => (
+              <ArchitecturalMonolith key={index} spec={tower} index={index} />
             ))}
-            <NetworkConduitsAndPackets />
+            <FiberConduitsAndPulses />
           </group>
         </Canvas>
       )}
