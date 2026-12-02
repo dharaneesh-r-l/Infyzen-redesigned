@@ -10,7 +10,11 @@ export const metadata: Metadata = {
   description:
     'Infyzen Technologies delivers networking, cloud, IT strategy, cybersecurity, surveillance and infrastructure solutions in Coimbatore, Tamil Nadu.',
   generator: 'Next.js',
-  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
+  icons: {
+    icon: '/favicon.png',
+    shortcut: '/favicon.png',
+    apple: '/favicon.png',
+  },
 }
 
 export const viewport: Viewport = {

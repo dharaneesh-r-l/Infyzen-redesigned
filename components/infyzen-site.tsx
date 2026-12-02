@@ -9,7 +9,6 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Mail,
@@ -183,21 +182,18 @@ function Hero() {
           <span className="status-dot" /> Technology that moves business forward
         </p>
         <h1>
-          Build what&apos;s
-          <br />
-          next. <span>Securely.</span>
+          IT Strategy &amp; Consulting
         </h1>
         <p className="hero-copy">
-          From resilient infrastructure to intelligent security, we connect the
-          technology that helps ambitious businesses grow.
+          Infyzen Technologies crafts tailored IT strategies that align with your
+          business objectives. We focus on optimizing technology investments to
+          improve efficiency and drive growth. Our experts help you plan,
+          implement, and innovate with confidence.
         </p>
         <div className="hero-actions">
-          <Link href="/contact" className="button button-lime">
-            Enquire now <ArrowUpRight size={17} />
+          <Link href="/it-strategy-solutions" className="button button-lime">
+            Know More <ArrowUpRight size={17} />
           </Link>
-          <a href="#services" className="text-link">
-            Explore solutions <ArrowDown size={16} />
-          </a>
         </div>
       </motion.div>
 
