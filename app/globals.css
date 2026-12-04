@@ -380,7 +380,7 @@ input {
   background-image:
     linear-gradient(90deg, #14191e 0%, rgb(20 25 30 / 92%) 34%, rgb(20 25 30 / 48%) 72%, rgb(20 25 30 / 24%) 100%),
     linear-gradient(0deg, #14191e 0%, transparent 28%),
-    url('/enterprise-network.png');
+    url('/enterprise-network.webp');
   background-position: center, center, center 52%;
   background-size: cover;
   opacity: 0.36;
@@ -827,25 +827,56 @@ input {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 12%;
+  background:
+    linear-gradient(90deg, transparent 0 17%, rgb(155 212 0 / 12%) 17.2% 17.4%, transparent 17.6% 82%, rgb(155 212 0 / 12%) 82.2% 82.4%, transparent 82.6%),
+    linear-gradient(180deg, transparent 49.8%, rgb(155 212 0 / 14%) 50%, transparent 50.2%);
 }
 
-.network-fallback-mark span {
-  font-family: var(--font-display), sans-serif;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: .16em;
-  color: var(--lime);
+.fallback-rack {
+  width: 18%;
+  max-width: 82px;
+  height: 58%;
+  max-height: 220px;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 7%;
+  padding: 7%;
+  border: 1px solid rgb(203 211 218 / 24%);
+  background: #1b232b;
+  box-shadow: 16px 18px 40px rgb(0 0 0 / 22%);
 }
 
-.network-fallback-mark small {
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
-  letter-spacing: .2em;
-  color: #8f9aa3;
+.fallback-rack i {
+  display: block;
+  border: 1px solid rgb(203 211 218 / 16%);
+  background: linear-gradient(90deg, #26313a 0 68%, rgb(155 212 0 / 62%) 68% 72%, #26313a 72%);
+}
+
+.fallback-rack-right {
+  grid-template-rows: repeat(3, 1fr);
+  height: 46%;
+}
+
+.fallback-perimeter {
+  width: 13%;
+  max-width: 64px;
+  aspect-ratio: 1;
+  border: 1px solid rgb(155 212 0 / 70%);
+  border-radius: 4px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 12px rgb(155 212 0 / 4%);
+}
+
+.fallback-core {
+  width: 12%;
+  max-width: 58px;
+  aspect-ratio: 1;
+  border: 1px solid rgb(203 211 218 / 32%);
+  background: #26313a;
+  box-shadow: 12px 12px 0 rgb(155 212 0 / 8%);
 }
 
 .network-hud-label {

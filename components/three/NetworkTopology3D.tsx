@@ -192,8 +192,14 @@ export default function NetworkTopology3D() {
         </Canvas>
       ) : (
         <div className="network-fallback-mark">
-          <span>INFYZEN</span>
-          <small>ARCHITECTURE</small>
+          <div className="fallback-rack fallback-rack-left" aria-hidden="true">
+            {[0, 1, 2, 3].map((item) => <i key={item} />)}
+          </div>
+          <div className="fallback-perimeter" aria-hidden="true" />
+          <div className="fallback-core" aria-hidden="true" />
+          <div className="fallback-rack fallback-rack-right" aria-hidden="true">
+            {[0, 1, 2].map((item) => <i key={item} />)}
+          </div>
         </div>
       )}
 

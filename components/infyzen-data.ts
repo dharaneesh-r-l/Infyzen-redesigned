@@ -102,7 +102,7 @@ export const services = [
     icon: ShieldCheck,
     summary: 'Layered protection for networks, devices and business data.',
     detail:
-      'We deliver advanced firewall and network security solutions to safeguard your business against cyber threats. As trusted partners of leading security brands like SOPHOS, we offer next-generation firewalls, intrusion prevention systems, and endpoint security solutions tailored to your organization’s needs.',
+      'We deliver advanced firewall and network security solutions to safeguard your business against cyber threats. We offer next-generation firewalls, intrusion prevention systems, and endpoint security solutions for organizations that need practical, tailored protection.',
     scope: [
       'Next-Generation Firewalls',
       'Intrusion Prevention Systems',
