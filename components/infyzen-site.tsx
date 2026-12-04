@@ -198,7 +198,7 @@ function Hero() {
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       >
         <p className="eyebrow">
-          <span className="status-dot" /> Infyzen Technologies · Enterprise Systems
+          Infyzen Technologies · Enterprise Systems
         </p>
         <h1>
           Enterprise
@@ -402,11 +402,11 @@ function Partners() {
       <div className="partners-head reveal-block">
         <div>
           <p className="eyebrow">Technology Ecosystem</p>
-          <h2 id="partners-title">Brands We&apos;ve Worked With</h2>
+          <h2 id="partners-title">Technology brands</h2>
         </div>
         <p className="partners-sub">
-          Hardware and security platforms deployed across enterprise networking,
-          surveillance, firewalling, and access control engagements.
+          Technology brands represented across Infyzen&apos;s enterprise
+          networking, surveillance, security, and infrastructure capabilities.
         </p>
       </div>
       <ul className="partner-grid">
@@ -452,7 +452,7 @@ function AboutBlock() {
         </small>
       </div>
       <div className="about-copy reveal-block">
-        <p className="eyebrow">A trusted technology partner</p>
+        <p className="eyebrow">Technology partnership</p>
         <h2>
           We are
           <br />
@@ -947,10 +947,14 @@ export default function InfyzenSite({ page }: { page?: string }) {
 
   return (
     <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <Header />
       <AnimatePresence mode="wait">
         <motion.main
           ref={mainRef}
+          id="main-content"
           key={page || 'home'}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
