@@ -24,18 +24,16 @@ cd Infyzen-redesigned
 
 ## 2. Install Dependencies
 
-Using `pnpm` (recommended):
+Using `pnpm`:
 
 ```bash
 pnpm install
 ```
 
-*(Alternatively, `npm install` also works since `package-lock.json` is present.)*
-
 ## 3. Run the Development Server
 
 ```bash
-pnpm install
+pnpm dev
 ```
 
 Once started, open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -68,4 +66,4 @@ The production app will be served at [http://localhost:3000](http://localhost:30
 
 - **3D Scenes:** Interactive 3D components in `components/three/` use WebGL (`@react-three/fiber` and `three`) and include a WebGL support check (`useWebGLSupport.ts`).
 - **Environment Variables:** No `.env` file is required to run the app locally.
-- **Image Optimization:** `next.config.mjs` sets `images.unoptimized: true` and configures standard security headers for all routes.
+- **Image Optimization:** Next.js built-in Image Optimization is enabled (`next/image`), and `next.config.mjs` configures standard security headers for all routes.

@@ -191,36 +191,43 @@ function Hero() {
       <HeroInfrastructureScene />
       <div className="hero-scrim" aria-hidden="true" />
 
-      <motion.div
-        className="hero-content"
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <p className="eyebrow">
-          Infyzen Technologies · Enterprise Systems
-        </p>
-        <h1>
-          Enterprise
-          <br />
-          infrastructure,
-          <br />
-          built to <span>endure.</span>
-        </h1>
-        <p className="hero-copy">
-          End-to-end networking, cloud architecture, cybersecurity, surveillance,
-          and industrial automation—engineered in Coimbatore for ambitious
-          organizations.
-        </p>
-        <div className="hero-actions">
-          <Link href="/services" className="button button-lime">
-            Explore capabilities <ArrowUpRight size={17} />
-          </Link>
-          <Link href="/contact" className="text-link">
-            Discuss a project <ArrowRight size={16} />
-          </Link>
+      <div className="hero-grid">
+        <motion.div
+          className="hero-content"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <p className="eyebrow">
+            <span className="status-dot" /> Infyzen Technologies · Enterprise Systems
+          </p>
+          <h1>
+            Enterprise
+            <br />
+            infrastructure,
+            <br />
+            built to <span>endure.</span>
+          </h1>
+          <p className="hero-copy">
+            End-to-end networking, cloud architecture, cybersecurity,
+            surveillance, and industrial automation—engineered in Coimbatore for
+            ambitious organizations.
+          </p>
+          <div className="hero-actions">
+            <Link href="/services" className="button button-lime">
+              Explore capabilities <ArrowUpRight size={17} />
+            </Link>
+            <Link href="/contact" className="text-link">
+              Discuss a project <ArrowRight size={16} />
+            </Link>
+          </div>
+        </motion.div>
+
+        <div className="hero-stage-note" aria-hidden="true">
+          <span>INFYZEN / CORE ARCHITECTURE</span>
+          <small>NETWORKING · CLOUD · SECURITY · IIOT</small>
         </div>
-      </motion.div>
+      </div>
 
       <div className="hero-datum-bar">
         <span>COIMBATORE · TAMIL NADU</span>
@@ -473,6 +480,10 @@ function AboutBlock() {
           <br />
           GROW GLOBAL.
         </small>
+        <div className="about-art-meta">
+          <span>SIVANANDA COLONY</span>
+          <span>COIMBATORE · 641012</span>
+        </div>
       </div>
       <div className="about-copy reveal-block">
         <p className="eyebrow">Technology partnership</p>
