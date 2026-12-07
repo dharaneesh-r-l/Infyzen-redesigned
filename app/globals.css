@@ -379,7 +379,7 @@ input {
   inset: 0;
   z-index: 1;
   overflow: hidden;
-  opacity: .78;
+  opacity: .9;
   mix-blend-mode: screen;
   pointer-events: none;
 }

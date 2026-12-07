@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 export function useSceneCapabilities() {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [canRender3D, setCanRender3D] = useState(false)
+  const [capabilitiesReady, setCapabilitiesReady] = useState(false)
   const [inView, setInView] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
 
@@ -12,6 +13,7 @@ export function useSceneCapabilities() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reducedMotion) {
       setCanRender3D(false)
+      setCapabilitiesReady(true)
       return
     }
 
@@ -23,6 +25,8 @@ export function useSceneCapabilities() {
       setCanRender3D(supported)
     } catch {
       setCanRender3D(false)
+    } finally {
+      setCapabilitiesReady(true)
     }
 
     const checkViewport = () => setIsMobile(window.innerWidth < 768)
@@ -45,5 +49,5 @@ export function useSceneCapabilities() {
     return () => observer.disconnect()
   }, [])
 
-  return { containerRef, canRender3D, inView, isMobile }
+  return { containerRef, canRender3D, capabilitiesReady, inView, isMobile }
 }

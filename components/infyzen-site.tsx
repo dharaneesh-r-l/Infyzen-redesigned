@@ -186,16 +186,6 @@ function Footer() {
 function Hero() {
   return (
     <section className="hero" id="top">
-      <div className="hero-image-layer" aria-hidden="true">
-        <Image
-          src="/hero-infrastructure.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="hero-image"
-        />
-      </div>
       <HeroInfrastructureScene />
       <div className="hero-scrim" aria-hidden="true" />
 
