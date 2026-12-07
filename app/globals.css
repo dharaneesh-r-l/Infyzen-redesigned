@@ -1264,6 +1264,20 @@ input {
   margin: 0;
 }
 
+.not-found-hero {
+  min-height: min(700px, 100svh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
 .about-detail {
   max-width: 1380px;
   margin: 0 auto;

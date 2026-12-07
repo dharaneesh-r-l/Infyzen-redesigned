@@ -175,7 +175,7 @@ function Hero() {
     <section className="hero" id="top">
       <div className="hero-image-layer" aria-hidden="true">
         <Image
-          src="/hero-infrastructure.jpg"
+          src="/hero-infrastructure.webp"
           alt=""
           fill
           priority

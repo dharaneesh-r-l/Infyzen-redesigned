@@ -1,7 +1,16 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import InfyzenSite from '@/components/infyzen-site'
+import { services } from '@/components/infyzen-data'
 
-const pages = ['about', 'services', 'contact', 'networking-solutions', 'cloud-solutions', 'it-strategy-solutions', 'biometric-solutions', 'firewall-security', 'surveillance-system', 'video-conferencing', 'security-management', 'infrastructure-solutions', 'industrial-iot']
+const pageTitles: Record<string, string> = {
+  about: 'About',
+  services: 'Services',
+  contact: 'Contact',
+  ...Object.fromEntries(services.map(({ slug, title }) => [slug, title])),
+}
+
+const pages = Object.keys(pageTitles)
 
 const pageDescriptions: Record<string, string> = {
   about: 'Learn about Infyzen Technologies, a Coimbatore-based technology solutions provider for networking, security and enterprise infrastructure.',
@@ -14,8 +23,8 @@ const pageDescriptions: Record<string, string> = {
   'firewall-security': 'Firewall, intrusion prevention and endpoint security solutions for protecting enterprise networks.',
   'surveillance-system': 'CCTV, IP camera and centralized monitoring solutions for business and asset surveillance.',
   'video-conferencing': 'Enterprise video conferencing and meeting-room systems for clear, connected collaboration.',
-  'security-management': 'IT infrastructure and security management services for servers, storage and data environments.',
-  'infrastructure-solutions': 'Enterprise network, server, storage and data-center infrastructure solutions.',
+  'security-management': 'Security management and operational support for business IT environments.',
+  'infrastructure-solutions': 'Network, server, storage and data-centre infrastructure solutions for businesses.',
   'industrial-iot': 'Industrial IoT solutions integrating sensors, devices and automation systems.',
 }
 
@@ -25,14 +34,21 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ page: string }> }): Promise<Metadata> {
   const { page } = await params
-  const title = page.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+  const title = pageTitles[page]
+  const description = pageDescriptions[page]
+
+  if (!title || !description) notFound()
+
   return {
     title,
-    description: pageDescriptions[page] ?? `Explore ${title.toLowerCase()} from Infyzen Technologies in Coimbatore.`,
+    description,
   }
 }
 
 export default async function ContentPage({ params }: { params: Promise<{ page: string }> }) {
   const { page } = await params
+
+  if (!pages.includes(page)) notFound()
+
   return <InfyzenSite page={page} />
 }

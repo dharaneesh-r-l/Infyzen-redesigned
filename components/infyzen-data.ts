@@ -142,16 +142,16 @@ export const services = [
   {
     slug: 'security-management',
     chapter: '08',
-    discipline: 'Operations',
+    discipline: 'Security Management',
     title: 'Security & Management Services',
     icon: Server,
-    summary: 'End-to-end IT infrastructure management and security.',
+    summary: 'Security and operational management for business IT environments.',
     detail:
-      'We offer end-to-end IT infrastructure solutions to build a strong foundation for your business. Our services include network design, server setups, storage solutions, and data center management tailored to your requirements.',
+      'We help organizations manage their IT environment and address security requirements. The engagement is shaped around the systems and operational needs already in place.',
     scope: [
-      'Server & Storage Setups',
-      'Data Center Management',
-      'Continuous Security Operations',
+      'IT Environment Management',
+      'Security Management',
+      'Operational Support',
     ],
   },
   {
@@ -160,11 +160,11 @@ export const services = [
     discipline: 'Core Systems',
     title: 'Infrastructure Solutions',
     icon: Server,
-    summary: 'Reliable, future-ready technology infrastructure.',
+    summary: 'Network, server, storage and data-centre foundations for business IT.',
     detail:
-      'Infyzen Technologies offers end-to-end IT infrastructure solutions to build a strong foundation for your business. Our services include network design, server setups, storage solutions, and data center management.',
+      'Infyzen Technologies offers end-to-end IT infrastructure solutions to build a strong foundation for your business. Scope includes network design, server setups, storage solutions and data-centre management tailored to your requirements.',
     scope: [
-      'Network & Server Design',
+      'Network Design & Server Setups',
       'Enterprise Storage Systems',
       'Data Center Architecture',
     ],
