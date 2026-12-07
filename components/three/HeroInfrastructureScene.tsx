@@ -21,6 +21,7 @@ type RackModuleType = 'compute' | 'storage' | 'network' | 'blank'
 interface HardwareDetail {
   position: [number, number, number]
   scale: [number, number, number]
+  rotation?: [number, number, number]
   color?: string
 }
 
@@ -43,48 +44,52 @@ interface SceneMaterials {
 
 interface SceneGeometry {
   box: THREE.BoxGeometry
+  circle: THREE.CircleGeometry
+  fanRing: THREE.TorusGeometry
 }
 
 function createSceneMaterials(): SceneMaterials {
   return {
     shell: new THREE.MeshStandardMaterial({
-      color: '#303941',
-      metalness: 0.48,
-      roughness: 0.46,
+      color: '#343d45',
+      metalness: 0.42,
+      roughness: 0.62,
     }),
     frame: new THREE.MeshStandardMaterial({
       color: '#929ba2',
-      metalness: 0.72,
-      roughness: 0.34,
+      metalness: 0.76,
+      roughness: 0.38,
     }),
     compute: new THREE.MeshStandardMaterial({
-      color: '#29333b',
+      color: '#303a42',
       metalness: 0.38,
-      roughness: 0.46,
+      roughness: 0.52,
     }),
     storage: new THREE.MeshStandardMaterial({
-      color: '#374149',
-      metalness: 0.42,
-      roughness: 0.42,
-    }),
-    network: new THREE.MeshStandardMaterial({
-      color: '#232e36',
-      metalness: 0.5,
-      roughness: 0.4,
-    }),
-    blank: new THREE.MeshStandardMaterial({
-      color: '#252e35',
+      color: '#3b454d',
       metalness: 0.42,
       roughness: 0.48,
     }),
+    network: new THREE.MeshStandardMaterial({
+      color: '#28343c',
+      metalness: 0.44,
+      roughness: 0.48,
+    }),
+    blank: new THREE.MeshStandardMaterial({
+      color: '#2b343a',
+      metalness: 0.42,
+      roughness: 0.56,
+    }),
     glass: new THREE.MeshPhysicalMaterial({
-      color: '#71808b',
-      metalness: 0.2,
-      roughness: 0.16,
+      color: '#a3b0b8',
+      metalness: 0.08,
+      roughness: 0.2,
       transparent: true,
       opacity: 0.18,
       depthWrite: false,
       side: THREE.DoubleSide,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.2,
     }),
     vent: new THREE.MeshStandardMaterial({
       color: '#080c10',
@@ -128,7 +133,17 @@ function createSceneMaterials(): SceneMaterials {
 function createSceneGeometry(): SceneGeometry {
   return {
     box: new THREE.BoxGeometry(1, 1, 1),
+    circle: new THREE.CircleGeometry(1, 16),
+    fanRing: new THREE.TorusGeometry(1, 0.07, 4, 16),
   }
+}
+
+const NETWORK_PORT_COUNT = 12
+const PATCH_CABLE_PORTS = [2, 8]
+
+function getNetworkPortX(moduleWidth: number, column: number) {
+  const span = moduleWidth * 0.66
+  return -span / 2 + (span * column) / (NETWORK_PORT_COUNT - 1)
 }
 
 function StudioEnvironment({ enabled }: { enabled: boolean }) {
@@ -262,6 +277,7 @@ function DetailInstances({
     details.forEach((detail, index) => {
       dummy.position.set(...detail.position)
       dummy.scale.set(...detail.scale)
+      dummy.rotation.set(...(detail.rotation ?? [0, 0, 0]))
       dummy.updateMatrix()
       mesh.setMatrixAt(index, dummy.matrix)
       if (detail.color) mesh.setColorAt(index, new THREE.Color(detail.color))
@@ -305,15 +321,15 @@ function EnterpriseRackUnit({
       if (type !== 'network') return []
 
       const y = -h * 0.41 + modulePitch * (index + 0.5)
-      return [-1, 1].map((side, cableIndex) => {
-        const x =
-          moduleWidth * 0.045 +
-          (cableIndex === 0 ? 2 : 6) * moduleWidth * 0.046
+      return PATCH_CABLE_PORTS.map((portIndex) => {
+        const x = getNetworkPortX(moduleWidth, portIndex)
+        const side = portIndex < NETWORK_PORT_COUNT / 2 ? -1 : 1
+        const channelX = side * w * 0.535
         const points = [
-          new THREE.Vector3(x, y, frontZ + 0.052),
-          new THREE.Vector3(x + side * 0.015, y + 0.018, frontZ + 0.09),
-          new THREE.Vector3(x + side * 0.075, y + 0.008, frontZ + 0.13),
-          new THREE.Vector3(x + side * 0.12, y - 0.07, frontZ + 0.14),
+          new THREE.Vector3(x, y, frontZ + 0.044),
+          new THREE.Vector3(x + side * 0.025, y + 0.025, frontZ + 0.07),
+          new THREE.Vector3(channelX, y + 0.01, frontZ + 0.062),
+          new THREE.Vector3(channelX, y - 0.095, frontZ + 0.062),
         ]
         return new THREE.TubeGeometry(
           new THREE.CatmullRomCurve3(points),
@@ -332,19 +348,56 @@ function EnterpriseRackUnit({
 
   const details = useMemo(() => {
     const vents: HardwareDetail[] = []
+    const fanFaces: HardwareDetail[] = []
+    const fanRings: HardwareDetail[] = []
+    const fanHubs: HardwareDetail[] = []
+    const fanSpokes: HardwareDetail[] = []
     const drives: HardwareDetail[] = []
+    const driveFrames: HardwareDetail[] = []
     const driveHandles: HardwareDetail[] = []
+    const railPerforations: HardwareDetail[] = []
     const portFrames: HardwareDetail[] = []
     const ports: HardwareDetail[] = []
     const connectors: HardwareDetail[] = []
+    const uplinkFrames: HardwareDetail[] = []
+    const uplinks: HardwareDetail[] = []
     const leds: HardwareDetail[] = []
     const screws: HardwareDetail[] = []
+    const cableManagerSlots: HardwareDetail[] = []
 
     spec.equipment.forEach((type, index) => {
+      const y = -h * 0.41 + modulePitch * (index + 0.5)
+      for (const side of [-1, 1]) {
+        for (const row of [-1, 0, 1]) {
+          railPerforations.push({
+            position: [
+              side * w * 0.44,
+              y + row * moduleHeight * 0.29,
+              frontZ + 0.043,
+            ],
+            scale: [w * 0.011, moduleHeight * 0.055, 0.003],
+          })
+        }
+      }
+
+      if (!spec.hasGlassBay && type === 'network') {
+        for (const side of [-1, 1]) {
+          for (const offset of [-0.22, 0.22]) {
+            cableManagerSlots.push({
+              position: [
+                side * w * 0.535,
+                y + offset * moduleHeight,
+                d * 0.5 + 0.074,
+              ],
+              scale: [w * 0.035, moduleHeight * 0.08, 0.003],
+            })
+          }
+        }
+      }
+
       if (type === 'blank') return
 
-      const y = -h * 0.41 + modulePitch * (index + 0.5)
-      const ventCount = type === 'network' ? 12 : 14
+      const ventCount = type === 'storage' ? 14 : 0
       const ventStart = -moduleWidth * 0.43
       const ventSpan = moduleWidth * 0.36
 
@@ -358,8 +411,40 @@ function EnterpriseRackUnit({
         }
       }
 
+      if (type === 'compute') {
+        const fanRadius = Math.min(moduleHeight * 0.22, moduleWidth * 0.072)
+        for (let fan = 0; fan < 3; fan++) {
+          const x = moduleWidth * (-0.33 + fan * 0.15)
+          fanFaces.push({
+            position: [x, y, frontZ + 0.027],
+            scale: [fanRadius, fanRadius, 1],
+          })
+          fanRings.push({
+            position: [x, y, frontZ + 0.031],
+            scale: [fanRadius, fanRadius, fanRadius],
+          })
+          fanHubs.push({
+            position: [x, y, frontZ + 0.036],
+            scale: [fanRadius * 0.2, fanRadius * 0.2, 1],
+          })
+          for (let spoke = 0; spoke < 3; spoke++) {
+            const angle = (spoke * Math.PI * 2) / 3
+            const spokeCenter = fanRadius * 0.55
+            fanSpokes.push({
+              position: [
+                x + Math.cos(angle) * spokeCenter,
+                y + Math.sin(angle) * spokeCenter,
+                frontZ + 0.034,
+              ],
+              scale: [fanRadius * 0.72, fanRadius * 0.045, 0.004],
+              rotation: [0, 0, angle],
+            })
+          }
+        }
+      }
+
       if (type === 'storage' || type === 'compute') {
-        const driveColumns = type === 'storage' ? 3 : 2
+        const driveColumns = type === 'storage' ? 4 : 2
         const driveRows = type === 'storage' ? 2 : 1
         const driveWidth = moduleWidth * (type === 'storage' ? 0.087 : 0.102)
         const driveHeight = moduleHeight * (type === 'storage' ? 0.29 : 0.42)
@@ -367,10 +452,14 @@ function EnterpriseRackUnit({
         for (let row = 0; row < driveRows; row++) {
           for (let column = 0; column < driveColumns; column++) {
             const x =
-              moduleWidth * 0.12 +
-              column * moduleWidth * (type === 'storage' ? 0.11 : 0.13)
+              moduleWidth * (type === 'storage' ? 0.13 : 0.12) +
+              column * moduleWidth * (type === 'storage' ? 0.09 : 0.13)
             const driveY =
               y + (row - (driveRows - 1) / 2) * moduleHeight * 0.4
+            driveFrames.push({
+              position: [x, driveY, frontZ + 0.024],
+              scale: [driveWidth * 1.14, driveHeight * 1.2, 0.004],
+            })
             drives.push({
               position: [x, driveY, frontZ + 0.029],
               scale: [driveWidth, driveHeight, 0.012],
@@ -388,29 +477,43 @@ function EnterpriseRackUnit({
       }
 
       if (type === 'network') {
-        for (let column = 0; column < 8; column++) {
-          const x = moduleWidth * 0.045 + column * moduleWidth * 0.046
+        for (let column = 0; column < NETWORK_PORT_COUNT; column++) {
+          const x = getNetworkPortX(moduleWidth, column)
+          const portWidth = moduleWidth * 0.036
           portFrames.push({
             position: [x, y, frontZ + 0.028],
-            scale: [moduleWidth * 0.039, moduleHeight * 0.29, 0.008],
+            scale: [portWidth * 1.18, moduleHeight * 0.3, 0.008],
           })
           ports.push({
             position: [x, y, frontZ + 0.034],
-            scale: [moduleWidth * 0.032, moduleHeight * 0.25, 0.014],
+            scale: [portWidth * 0.78, moduleHeight * 0.23, 0.014],
           })
-          if (!spec.hasGlassBay && (column === 2 || column === 6)) {
+          if (!spec.hasGlassBay && PATCH_CABLE_PORTS.includes(column)) {
             connectors.push({
               position: [x, y, frontZ + 0.048],
-              scale: [moduleWidth * 0.024, moduleHeight * 0.12, 0.018],
+              scale: [portWidth * 0.92, moduleHeight * 0.26, 0.018],
             })
           }
-          if (column % 2 === 0) {
+          if (column % 3 === 0) {
             leds.push({
-              position: [x, y + moduleHeight * 0.25, frontZ + 0.04],
+              position: [x, y + moduleHeight * 0.28, frontZ + 0.04],
               scale: [0.012, 0.009, 0.006],
               color: '#83a65a',
             })
           }
+        }
+
+        for (const row of [-1, 1]) {
+          const x = moduleWidth * 0.405
+          const uplinkY = y + row * moduleHeight * 0.19
+          uplinkFrames.push({
+            position: [x, uplinkY, frontZ + 0.028],
+            scale: [moduleWidth * 0.052, moduleHeight * 0.38, 0.008],
+          })
+          uplinks.push({
+            position: [x, uplinkY, frontZ + 0.034],
+            scale: [moduleWidth * 0.036, moduleHeight * 0.28, 0.014],
+          })
         }
       } else {
         leds.push({
@@ -434,8 +537,26 @@ function EnterpriseRackUnit({
       }
     })
 
-    return { vents, drives, driveHandles, portFrames, ports, connectors, leds, screws }
-  }, [frontZ, h, moduleHeight, modulePitch, moduleWidth, spec.accentLevel, spec.equipment, spec.hasGlassBay])
+    return {
+      vents,
+      fanFaces,
+      fanRings,
+      fanHubs,
+      fanSpokes,
+      drives,
+      driveFrames,
+      driveHandles,
+      railPerforations,
+      portFrames,
+      ports,
+      connectors,
+      uplinkFrames,
+      uplinks,
+      leds,
+      screws,
+      cableManagerSlots,
+    }
+  }, [d, frontZ, h, moduleHeight, modulePitch, moduleWidth, spec.accentLevel, spec.equipment, spec.hasGlassBay, w])
 
   return (
     <group position={spec.position} rotation={[0, spec.rotationY, 0]}>
@@ -526,19 +647,61 @@ function EnterpriseRackUnit({
           ))}
           <mesh
             geometry={geometry.box}
+            material={materials.connector}
+            position={[w * 0.35, 0, d * 0.5 + 0.118]}
+            scale={[w * 0.026, h * 0.2, 0.012]}
+          />
+          <mesh
+            geometry={geometry.box}
             material={materials.frame}
-            position={[w * 0.35, 0, d * 0.5 + 0.12]}
-            scale={[0.012, h * 0.17, 0.014]}
+            position={[w * 0.35, 0, d * 0.5 + 0.128]}
+            scale={[w * 0.012, h * 0.14, 0.012]}
+          />
+          {[-1, 1].map((side) => (
+            <mesh
+              key={`door-hinge-${side}`}
+              geometry={geometry.box}
+              material={materials.frame}
+              position={[-w * 0.45, side * h * 0.34, d * 0.5 + 0.12]}
+              scale={[w * 0.022, h * 0.045, 0.022]}
+            />
+          ))}
+        </>
+      )}
+
+      {!spec.hasGlassBay && spec.equipment.includes('network') && (
+        <>
+          {[-1, 1].map((side) => (
+            <mesh
+              key={`cable-manager-${side}`}
+              geometry={geometry.box}
+              material={materials.connector}
+              position={[side * w * 0.535, 0, d * 0.5 + 0.04]}
+              scale={[w * 0.07, h * 0.86, 0.07]}
+            />
+          ))}
+          <DetailInstances
+            details={details.cableManagerSlots}
+            geometry={geometry.box}
+            material={materials.vent}
           />
         </>
       )}
 
       <DetailInstances details={details.vents} geometry={geometry.box} material={materials.vent} />
+      <DetailInstances details={details.fanFaces} geometry={geometry.circle} material={materials.vent} />
+      <DetailInstances details={details.fanRings} geometry={geometry.fanRing} material={materials.frame} />
+      <DetailInstances details={details.fanSpokes} geometry={geometry.box} material={materials.frame} />
+      <DetailInstances details={details.fanHubs} geometry={geometry.circle} material={materials.connector} />
       <DetailInstances details={details.drives} geometry={geometry.box} material={materials.drive} />
+      <DetailInstances details={details.driveFrames} geometry={geometry.box} material={materials.frame} />
       <DetailInstances details={details.driveHandles} geometry={geometry.box} material={materials.frame} />
+      <DetailInstances details={details.railPerforations} geometry={geometry.box} material={materials.vent} />
       <DetailInstances details={details.portFrames} geometry={geometry.box} material={materials.frame} />
       <DetailInstances details={details.ports} geometry={geometry.box} material={materials.port} />
       <DetailInstances details={details.connectors} geometry={geometry.box} material={materials.connector} />
+      <DetailInstances details={details.uplinkFrames} geometry={geometry.box} material={materials.frame} />
+      <DetailInstances details={details.uplinks} geometry={geometry.box} material={materials.connector} />
       <DetailInstances details={details.leds} geometry={geometry.box} material={materials.led} />
       <DetailInstances details={details.screws} geometry={geometry.box} material={materials.screw} />
       {patchCableGeometries.map((cable, index) => (
@@ -748,7 +911,7 @@ function ServerRoom() {
   useEffect(() => {
     return () => {
       Object.values(materials).forEach((material) => material.dispose())
-      geometry.box.dispose()
+      Object.values(geometry).forEach((item) => item.dispose())
     }
   }, [geometry, materials])
 
