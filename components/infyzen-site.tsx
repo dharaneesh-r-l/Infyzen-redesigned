@@ -27,24 +27,9 @@ import {
   services,
   type ServiceItem,
 } from './infyzen-data'
-import { ServiceSchematic } from './ServiceSchematic'
+import { ServiceProductVisual } from './ServiceVisual'
 
 gsap.registerPlugin(ScrollTrigger)
-
-const HeroInfrastructureScene = dynamic(
-  () => import('./three/HeroInfrastructureScene'),
-  { ssr: false },
-)
-
-const NetworkTopology3D = dynamic(
-  () => import('./three/NetworkTopology3D'),
-  { ssr: false },
-)
-
-const ServiceDetail3D = dynamic(
-  () => import('./three/ServiceDetail3D'),
-  { ssr: false },
-)
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
@@ -188,7 +173,16 @@ function Footer() {
 function Hero() {
   return (
     <section className="hero" id="top">
-      <HeroInfrastructureScene />
+      <div className="hero-image-layer" aria-hidden="true">
+        <Image
+          src="/hero-infrastructure.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="hero-image"
+        />
+      </div>
       <div className="hero-scrim" aria-hidden="true" />
 
       <div className="hero-grid">
@@ -288,7 +282,7 @@ function ServicesSection({ full = false }: { full?: boolean }) {
           <span className="service-icon-badge">
             <FlagshipIcon size={18} />
           </span>
-          <ServiceSchematic slug={flagship.slug} />
+          <ServiceProductVisual slug={flagship.slug} />
         </div>
       </Link>
 
@@ -306,7 +300,7 @@ function ServicesSection({ full = false }: { full?: boolean }) {
               key={service.slug}
             >
               <div className="service-arch-visual">
-                <ServiceSchematic slug={service.slug} />
+                <ServiceProductVisual slug={service.slug} />
               </div>
               <div className="service-arch-body">
                 <div className="service-meta-row">
@@ -377,7 +371,7 @@ function ServicesSection({ full = false }: { full?: boolean }) {
               </span>
             </div>
             <div className="service-index-preview-stage">
-              <ServiceSchematic slug={activeIndexService.slug} />
+              <ServiceProductVisual slug={activeIndexService.slug} />
             </div>
             <div className="service-index-preview-foot">
               <strong>{activeIndexService.title}</strong>
@@ -401,7 +395,15 @@ function ServicesSection({ full = false }: { full?: boolean }) {
 function NetworkFeature() {
   return (
     <section className="network-feature">
-      <NetworkTopology3D />
+      <div className="network-art-stage" aria-hidden="true">
+        <Image
+          src="/services/networking.jpg"
+          alt=""
+          fill
+          sizes="(max-width: 960px) 100vw, 50vw"
+          className="network-art-image"
+        />
+      </div>
       <div className="network-copy reveal-block">
         <p className="eyebrow">Infrastructure, interconnected</p>
         <h2>
@@ -850,10 +852,9 @@ function ServiceDetail({ service }: { service: ServiceItem }) {
   return (
     <>
       <section className="detail-hero">
-        <div className="detail-schematic-bg">
-          <ServiceSchematic slug={service.slug} />
+        <div className="detail-image-bg">
+          <ServiceProductVisual slug={service.slug} />
         </div>
-        <ServiceDetail3D slug={service.slug} />
         <motion.div
           className="detail-copy"
           initial={{ opacity: 0, y: 22 }}

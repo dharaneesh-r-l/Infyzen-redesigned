@@ -354,7 +354,7 @@ input {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Cinematic 3D Hero                                                          */
+/* Cinematic infrastructure hero                                             */
 /* -------------------------------------------------------------------------- */
 .hero {
   min-height: 700px;
@@ -368,22 +368,30 @@ input {
   background: #14191e;
 }
 
-.hero-canvas-layer {
+.hero-image-layer {
   position: absolute;
   inset: 0;
   z-index: 0;
 }
 
-.hero-fallback-bg {
+.hero-image {
+  object-fit: cover;
+  object-position: 64% center;
+  opacity: .9;
+  animation: hero-image-drift 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes hero-image-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.045) translate3d(-.4%, 0, 0); }
+}
+
+.hero-image-layer::after {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(90deg, #14191e 0%, rgb(20 25 30 / 92%) 34%, rgb(20 25 30 / 48%) 72%, rgb(20 25 30 / 24%) 100%),
-    linear-gradient(0deg, #14191e 0%, transparent 28%),
-    url('/enterprise-network.webp');
-  background-position: center, center, center 52%;
-  background-size: cover;
-  opacity: 0.36;
+  content: '';
+  background: linear-gradient(90deg, rgb(20 25 30 / 52%), transparent 72%);
   pointer-events: none;
 }
 
@@ -663,6 +671,11 @@ input {
   place-items: center;
 }
 
+.service-flagship:hover .service-product-image,
+.service-arch-card:hover .service-product-image {
+  transform: scale(1.045);
+}
+
 .service-icon-badge {
   position: absolute;
   top: 14px;
@@ -714,6 +727,7 @@ input {
 }
 
 .service-arch-visual {
+  position: relative;
   height: 168px;
   background: #12171c;
   border-bottom: 1px solid rgb(255 255 255 / 7%);
@@ -746,16 +760,28 @@ input {
   flex: 1;
 }
 
-/* Technical SVG Schematics */
-.service-schematic {
+/* Product photography */
+.service-visual {
+  position: relative;
   width: 100%;
   height: 100%;
+  min-height: inherit;
+  overflow: hidden;
+  background: #12171c;
 }
 
-.service-schematic-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.service-visual::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: '';
+  background: linear-gradient(180deg, rgb(13 17 21 / 4%), rgb(13 17 21 / 22%));
+  pointer-events: none;
+}
+
+.service-product-image {
+  object-fit: cover;
+  transition: transform 650ms cubic-bezier(.2, .7, .2, 1);
 }
 
 /* Numbered Architectural Index (06 - 10) */
@@ -889,7 +915,7 @@ input {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Network Feature (Interactive 3D Topology)                                  */
+/* Network Feature (Product Photography)                                     */
 /* -------------------------------------------------------------------------- */
 .network-feature {
   display: grid;
@@ -911,83 +937,10 @@ input {
   overflow: hidden;
 }
 
-.network-fallback-mark {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12%;
-  background:
-    linear-gradient(90deg, transparent 0 17%, rgb(155 212 0 / 12%) 17.2% 17.4%, transparent 17.6% 82%, rgb(155 212 0 / 12%) 82.2% 82.4%, transparent 82.6%),
-    linear-gradient(180deg, transparent 49.8%, rgb(155 212 0 / 14%) 50%, transparent 50.2%);
+.network-art-image {
+  object-fit: cover;
+  object-position: center 52%;
 }
-
-.fallback-rack {
-  width: 18%;
-  max-width: 82px;
-  height: 58%;
-  max-height: 220px;
-  display: grid;
-  grid-template-rows: repeat(4, 1fr);
-  gap: 7%;
-  padding: 7%;
-  border: 1px solid rgb(203 211 218 / 24%);
-  background: #1b232b;
-  box-shadow: 16px 18px 40px rgb(0 0 0 / 22%);
-}
-
-.fallback-rack i {
-  display: block;
-  border: 1px solid rgb(203 211 218 / 16%);
-  background: linear-gradient(90deg, #26313a 0 68%, rgb(155 212 0 / 62%) 68% 72%, #26313a 72%);
-}
-
-.fallback-rack-right {
-  grid-template-rows: repeat(3, 1fr);
-  height: 46%;
-}
-
-.fallback-perimeter {
-  width: 13%;
-  max-width: 64px;
-  aspect-ratio: 1;
-  border: 1px solid rgb(155 212 0 / 70%);
-  border-radius: 4px;
-  transform: rotate(45deg);
-  box-shadow: 0 0 0 12px rgb(155 212 0 / 4%);
-}
-
-.fallback-core {
-  width: 12%;
-  max-width: 58px;
-  aspect-ratio: 1;
-  border: 1px solid rgb(203 211 218 / 32%);
-  background: #26313a;
-  box-shadow: 12px 12px 0 rgb(155 212 0 / 8%);
-}
-
-.network-hud-label {
-  position: absolute;
-  padding: 6px 11px;
-  border-radius: 6px;
-  border: 1px solid rgb(255 255 255 / 12%);
-  background: rgb(17 22 27 / 82%);
-  font-family: var(--font-mono), monospace;
-  font-size: 10px;
-  letter-spacing: .12em;
-  color: #9ea8b1;
-  pointer-events: none;
-}
-
-.network-hud-label b {
-  color: var(--lime);
-  font-weight: 600;
-}
-
-.hud-a { top: 18px; left: 18px; }
-.hud-b { top: 18px; right: 18px; }
-.hud-c { bottom: 18px; left: 18px; }
 
 .network-copy h2 {
   font-size: clamp(32px, 4vw, 48px);
@@ -1533,7 +1486,7 @@ input {
   overflow: hidden;
 }
 
-.detail-schematic-bg {
+.detail-image-bg {
   position: absolute;
   inset: 0;
   opacity: 0.35;
