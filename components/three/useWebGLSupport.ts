@@ -18,7 +18,9 @@ export function useSceneCapabilities() {
     try {
       const canvas = document.createElement('canvas')
       const gl = canvas.getContext('webgl2') || canvas.getContext('webgl')
-      setCanRender3D(Boolean(gl))
+      const supported = Boolean(gl)
+      gl?.getExtension('WEBGL_lose_context')?.loseContext()
+      setCanRender3D(supported)
     } catch {
       setCanRender3D(false)
     }

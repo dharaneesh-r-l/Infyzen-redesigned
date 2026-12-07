@@ -374,6 +374,20 @@ input {
   z-index: 0;
 }
 
+.hero-canvas-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  opacity: .78;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.hero-canvas-layer canvas {
+  display: block;
+}
+
 .hero-image {
   object-fit: cover;
   object-position: 64% center;
@@ -398,7 +412,7 @@ input {
 .hero-scrim {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   background:
     radial-gradient(circle at 72% 42%, rgb(155 212 0 / 7%), transparent 46%),
     linear-gradient(90deg, #14191e 0%, rgb(20 25 30 / 88%) 34%, rgb(20 25 30 / 34%) 66%, rgb(20 25 30 / 12%) 100%),
@@ -1409,6 +1423,53 @@ input {
   background: linear-gradient(180deg, transparent 52%, rgb(8 11 14 / 76%));
 }
 
+.network-art-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  opacity: .88;
+  pointer-events: auto;
+}
+
+.network-art-stage canvas {
+  display: block;
+}
+
+.network-hud-label {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  color: #cbd3da;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-shadow: 0 1px 8px #101519;
+}
+
+.network-hud-label b {
+  color: var(--lime-bright);
+  font-size: 8px;
+  font-weight: 500;
+}
+
+.network-hud-label.hud-a {
+  top: 14%;
+  left: 7%;
+}
+
+.network-hud-label.hud-b {
+  top: 42%;
+  right: 6%;
+  text-align: right;
+}
+
+.network-hud-label.hud-c {
+  bottom: 21%;
+  left: 7%;
+}
+
 .detail-visual-caption {
   position: absolute;
   right: 0;
@@ -1703,6 +1764,14 @@ input {
 
   .enquiry-form {
     padding: 22px;
+  }
+
+  .network-hud-label {
+    font-size: 8px;
+  }
+
+  .network-hud-label.hud-b {
+    display: none;
   }
 }
 

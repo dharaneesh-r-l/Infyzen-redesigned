@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { useSceneCapabilities } from './useWebGLSupport'
 
 interface RackUnitSpec {
@@ -12,6 +13,29 @@ interface RackUnitSpec {
   bladeCount: number
   hasGlassBay: boolean
   accentLevel: number
+}
+
+function StudioEnvironment({ enabled }: { enabled: boolean }) {
+  const { gl, scene } = useThree()
+
+  useEffect(() => {
+    if (!enabled) return
+
+    const generator = new THREE.PMREMGenerator(gl)
+    const room = new RoomEnvironment()
+    const environment = generator.fromScene(room, 0.04)
+    const previousEnvironment = scene.environment
+    scene.environment = environment.texture
+
+    return () => {
+      scene.environment = previousEnvironment
+      environment.dispose()
+      room.dispose()
+      generator.dispose()
+    }
+  }, [enabled, gl, scene])
+
+  return null
 }
 
 const ENTERPRISE_RACKS: RackUnitSpec[] = [
@@ -126,13 +150,13 @@ function EnterpriseRackUnit({
   return (
     <group position={spec.position} rotation={[0, spec.rotationY, 0]}>
       {/* Grounded plinth base */}
-      <mesh position={[0, -(h * 0.5 + 0.05), 0]}>
+      <mesh castShadow receiveShadow position={[0, -(h * 0.5 + 0.05), 0]}>
         <boxGeometry args={[w * 1.12, 0.09, d * 1.12]} />
         <meshStandardMaterial color="#10151a" metalness={0.78} roughness={0.38} />
       </mesh>
 
       {/* Main brushed-graphite chassis */}
-      <mesh>
+      <mesh castShadow receiveShadow>
         <boxGeometry args={[w, h, d]} />
         <meshStandardMaterial color="#1a2128" metalness={0.86} roughness={0.26} />
       </mesh>
@@ -141,6 +165,8 @@ function EnterpriseRackUnit({
       {[-1, 1].map((sx) =>
         [-1, 1].map((sz) => (
           <mesh
+            castShadow
+            receiveShadow
             key={`${sx}-${sz}`}
             position={[sx * (w * 0.49), 0, sz * (d * 0.49)]}
           >
@@ -165,7 +191,7 @@ function EnterpriseRackUnit({
       )}
 
       {/* Crown architectural cap + subtle lime bus bar */}
-      <mesh position={[0, h * 0.5 + 0.025, 0]}>
+      <mesh castShadow receiveShadow position={[0, h * 0.5 + 0.025, 0]}>
         <boxGeometry args={[w * 1.03, 0.04, d * 1.03]} />
         <meshStandardMaterial color="#2d3844" metalness={0.9} roughness={0.2} />
       </mesh>
@@ -317,7 +343,7 @@ function FiberConduitsAndPulses() {
 function ArchitecturalDatumPlane() {
   return (
     <group position={[2.1, -0.34, -0.2]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[28, 28]} />
         <meshStandardMaterial color="#11161b" roughness={0.82} metalness={0.28} />
       </mesh>
@@ -385,7 +411,7 @@ export default function HeroInfrastructureScene() {
       <div className="hero-fallback-bg" />
       {canRender3D && (
         <Canvas
-          shadows={false}
+          shadows={!isMobile}
           dpr={isMobile ? [1, 1.25] : [1, 1.5]}
           frameloop={inView ? 'always' : 'demand'}
           camera={{ position: [0.35, 2.05, 6.45], fov: 40, near: 0.1, far: 42 }}
@@ -396,9 +422,19 @@ export default function HeroInfrastructureScene() {
           }}
           style={{ position: 'absolute', inset: 0 }}
         >
+          <StudioEnvironment enabled={!isMobile} />
           <fog attach="fog" args={['#12171c', 6.5, 16.5]} />
-          <ambientLight intensity={0.44} color="#c4d3df" />
-          <directionalLight position={[-4, 8, 5]} intensity={1.45} color="#eaf2f8" />
+          <ambientLight intensity={0.3} color="#c4d3df" />
+          <directionalLight
+            castShadow={!isMobile}
+            position={[-4, 8, 5]}
+            intensity={1.65}
+            color="#eaf2f8"
+            shadow-mapSize-width={1024}
+            shadow-mapSize-height={1024}
+            shadow-camera-far={24}
+            shadow-bias={-0.0001}
+          />
           <directionalLight position={[6, 4, -4]} intensity={0.95} color="#9bd400" />
           <directionalLight position={[0, 3, -6]} intensity={0.65} color="#5c7a94" />
           <pointLight position={[2.5, 2.6, 1.1]} intensity={2.5} distance={8} color="#9bd400" />

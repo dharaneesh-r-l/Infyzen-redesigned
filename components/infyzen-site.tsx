@@ -29,6 +29,19 @@ import {
 } from './infyzen-data'
 import { ServiceProductVisual } from './ServiceVisual'
 
+const HeroInfrastructureScene = dynamic(
+  () => import('./three/HeroInfrastructureScene'),
+  { ssr: false, loading: () => null },
+)
+const NetworkTopology3D = dynamic(
+  () => import('./three/NetworkTopology3D'),
+  { ssr: false, loading: () => null },
+)
+const ServiceDetail3D = dynamic(
+  () => import('./three/ServiceDetail3D'),
+  { ssr: false, loading: () => null },
+)
+
 gsap.registerPlugin(ScrollTrigger)
 
 function Brand({ footer = false }: { footer?: boolean }) {
@@ -183,6 +196,7 @@ function Hero() {
           className="hero-image"
         />
       </div>
+      <HeroInfrastructureScene />
       <div className="hero-scrim" aria-hidden="true" />
 
       <div className="hero-grid">
@@ -827,6 +841,11 @@ function ServiceDetail({ service }: { service: ServiceItem }) {
         </motion.div>
         <div className="detail-visual-panel" aria-hidden="true">
           <ServiceProductVisual slug={service.slug} />
+          {service.slug === 'networking-solutions' ? (
+            <NetworkTopology3D />
+          ) : (
+            <ServiceDetail3D slug={service.slug} />
+          )}
           <div className="detail-visual-caption">
             <span>{service.chapter} · {service.discipline}</span>
             <strong>{service.title}</strong>
