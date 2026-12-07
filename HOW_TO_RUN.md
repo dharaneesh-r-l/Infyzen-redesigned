@@ -35,7 +35,7 @@ pnpm install
 ## 3. Run the Development Server
 
 ```bash
-pnpm dev
+pnpm install
 ```
 
 Once started, open [http://localhost:3000](http://localhost:3000) in your browser.

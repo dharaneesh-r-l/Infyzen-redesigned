@@ -744,6 +744,13 @@ input {
   color: #8f9aa3;
 }
 
+.service-index-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
 .service-index-list {
   display: flex;
   flex-direction: column;
@@ -752,22 +759,66 @@ input {
 
 .service-index-row {
   display: grid;
-  grid-template-columns: 52px 1fr 160px 32px;
+  grid-template-columns: 52px 1fr 140px 28px;
   align-items: center;
-  gap: 20px;
-  padding: 22px 12px;
+  gap: 18px;
+  padding: 20px 12px;
   border-bottom: 1px solid var(--border);
   transition: background .2s ease, padding-left .2s ease;
 }
 
-.service-index-row:hover {
+.service-index-row:hover,
+.service-index-row.is-selected {
   background: rgb(255 255 255 / 3%);
   padding-left: 18px;
 }
 
-.service-index-row:hover .service-index-arrow {
+.service-index-row:hover .service-index-arrow,
+.service-index-row.is-selected .service-index-arrow {
   color: var(--lime);
   transform: translate(2px, -2px);
+}
+
+.service-index-preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: #12171c;
+}
+
+.service-index-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.service-index-preview-stage {
+  height: 200px;
+  margin: 12px 0;
+}
+
+.service-index-preview-foot {
+  display: grid;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+.service-index-preview-foot strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.service-index-preview-foot span {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  color: #8f9aa3;
+  letter-spacing: .06em;
 }
 
 .service-index-title {
@@ -1574,6 +1625,14 @@ input {
   .service-arch-card.is-wide,
   .service-arch-card.is-compact {
     grid-column: span 12;
+  }
+
+  .service-index-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .service-index-preview {
+    display: none;
   }
 
   .service-index-row {

@@ -235,6 +235,9 @@ function ServicesSection({ full = false }: { full?: boolean }) {
   const flagship = services[0]
   const featured = services.slice(1, 5)
   const catalogue = services.slice(5)
+  const [activeIndexSlug, setActiveIndexSlug] = useState<string>(catalogue[0].slug)
+  const activeIndexService =
+    catalogue.find((s) => s.slug === activeIndexSlug) ?? catalogue[0]
   const FlagshipIcon = flagship.icon
 
   return (
@@ -330,30 +333,50 @@ function ServicesSection({ full = false }: { full?: boolean }) {
           <p className="eyebrow">Specialized Systems · 06–10</p>
           <span>Full-spectrum physical &amp; operational technology</span>
         </div>
-        <div className="service-index-list">
-          {catalogue.map((service) => {
-            const Icon = service.icon
-            return (
-              <Link
-                href={`/${service.slug}`}
-                key={service.slug}
-                className="service-index-row"
-              >
-                <span className="service-chapter">{service.chapter}</span>
-                <div className="service-index-main">
-                  <div className="service-index-title">
-                    <Icon size={17} />
-                    <h3>{service.title}</h3>
+        <div className="service-index-layout">
+          <div className="service-index-list">
+            {catalogue.map((service) => {
+              const Icon = service.icon
+              const isSelected = service.slug === activeIndexService.slug
+              return (
+                <Link
+                  href={`/${service.slug}`}
+                  key={service.slug}
+                  className={`service-index-row ${isSelected ? 'is-selected' : ''}`}
+                  onMouseEnter={() => setActiveIndexSlug(service.slug)}
+                  onFocus={() => setActiveIndexSlug(service.slug)}
+                >
+                  <span className="service-chapter">{service.chapter}</span>
+                  <div className="service-index-main">
+                    <div className="service-index-title">
+                      <Icon size={17} />
+                      <h3>{service.title}</h3>
+                    </div>
+                    <p>{full ? service.detail : service.summary}</p>
                   </div>
-                  <p>{full ? service.detail : service.summary}</p>
-                </div>
-                <span className="service-discipline">{service.discipline}</span>
-                <span className="service-index-arrow" aria-hidden="true">
-                  <ArrowUpRight size={17} />
-                </span>
-              </Link>
-            )
-          })}
+                  <span className="service-discipline">{service.discipline}</span>
+                  <span className="service-index-arrow" aria-hidden="true">
+                    <ArrowUpRight size={17} />
+                  </span>
+                </Link>
+              )
+            })}
+          </div>
+          <aside className="service-index-preview" aria-hidden="true">
+            <div className="service-index-preview-head">
+              <span className="service-chapter">{activeIndexService.chapter}</span>
+              <span className="service-discipline">
+                {activeIndexService.discipline}
+              </span>
+            </div>
+            <div className="service-index-preview-stage">
+              <ServiceSchematic slug={activeIndexService.slug} />
+            </div>
+            <div className="service-index-preview-foot">
+              <strong>{activeIndexService.title}</strong>
+              <span>{activeIndexService.scope.join(' · ')}</span>
+            </div>
+          </aside>
         </div>
       </div>
 
