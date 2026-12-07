@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import type { ServiceItem } from './infyzen-data'
 
-const serviceImages: Record<
+export const serviceImages: Record<
   ServiceItem['slug'],
   { src: string; position?: string }
 > = {
@@ -12,12 +12,12 @@ const serviceImages: Record<
     position: 'center 52%',
   },
   'cloud-solutions': {
-    src: '/hero-infrastructure.jpg',
-    position: '68% center',
+    src: '/services/cloud-architecture.jpg',
+    position: 'center center',
   },
   'it-strategy-solutions': {
-    src: '/hero-infrastructure.jpg',
-    position: '48% center',
+    src: '/services/it-strategy.jpg',
+    position: 'center 48%',
   },
   'biometric-solutions': {
     src: '/services/biometric.jpg',
@@ -36,25 +36,27 @@ const serviceImages: Record<
     position: 'center 52%',
   },
   'security-management': {
-    src: '/hero-infrastructure.jpg',
-    position: '78% center',
+    src: '/services/security-management.jpg',
+    position: 'center center',
   },
   'infrastructure-solutions': {
-    src: '/hero-infrastructure.jpg',
-    position: '60% center',
+    src: '/services/infrastructure.jpg',
+    position: 'center center',
   },
   'industrial-iot': {
-    src: '/services/networking.jpg',
-    position: '75% center',
+    src: '/services/industrial-iot.jpg',
+    position: 'center center',
   },
 }
 
 export function ServiceProductVisual({
   slug,
   className = '',
+  sizes = '(max-width: 640px) 100vw, (max-width: 960px) 80vw, 45vw',
 }: {
   slug: ServiceItem['slug']
   className?: string
+  sizes?: string
 }) {
   const image = serviceImages[slug]
 
@@ -64,7 +66,7 @@ export function ServiceProductVisual({
         src={image.src}
         alt=""
         fill
-        sizes="(max-width: 640px) 100vw, (max-width: 960px) 80vw, 45vw"
+        sizes={sizes}
         className="service-product-image"
         style={{ objectPosition: image.position }}
       />

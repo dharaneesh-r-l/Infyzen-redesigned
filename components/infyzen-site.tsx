@@ -216,11 +216,6 @@ function Hero() {
             </Link>
           </div>
         </motion.div>
-
-        <div className="hero-stage-note" aria-hidden="true">
-          <span>INFYZEN / CORE ARCHITECTURE</span>
-          <small>NETWORKING · CLOUD · SECURITY · IIOT</small>
-        </div>
       </div>
 
       <div className="hero-datum-bar">
@@ -236,9 +231,6 @@ function ServicesSection({ full = false }: { full?: boolean }) {
   const flagship = services[0]
   const featured = services.slice(1, 5)
   const catalogue = services.slice(5)
-  const [activeIndexSlug, setActiveIndexSlug] = useState<string>(catalogue[0].slug)
-  const activeIndexService =
-    catalogue.find((s) => s.slug === activeIndexSlug) ?? catalogue[0]
   const FlagshipIcon = flagship.icon
 
   return (
@@ -338,16 +330,19 @@ function ServicesSection({ full = false }: { full?: boolean }) {
           <div className="service-index-list">
             {catalogue.map((service) => {
               const Icon = service.icon
-              const isSelected = service.slug === activeIndexService.slug
               return (
                 <Link
                   href={`/${service.slug}`}
                   key={service.slug}
-                  className={`service-index-row ${isSelected ? 'is-selected' : ''}`}
-                  onMouseEnter={() => setActiveIndexSlug(service.slug)}
-                  onFocus={() => setActiveIndexSlug(service.slug)}
+                  className="service-index-row"
                 >
                   <span className="service-chapter">{service.chapter}</span>
+                  <div className="service-index-thumb">
+                    <ServiceProductVisual
+                      slug={service.slug}
+                      sizes="(max-width: 640px) 56px, (max-width: 960px) 80px, 104px"
+                    />
+                  </div>
                   <div className="service-index-main">
                     <div className="service-index-title">
                       <Icon size={17} />
@@ -363,21 +358,6 @@ function ServicesSection({ full = false }: { full?: boolean }) {
               )
             })}
           </div>
-          <aside className="service-index-preview" aria-hidden="true">
-            <div className="service-index-preview-head">
-              <span className="service-chapter">{activeIndexService.chapter}</span>
-              <span className="service-discipline">
-                {activeIndexService.discipline}
-              </span>
-            </div>
-            <div className="service-index-preview-stage">
-              <ServiceProductVisual slug={activeIndexService.slug} />
-            </div>
-            <div className="service-index-preview-foot">
-              <strong>{activeIndexService.title}</strong>
-              <span>{activeIndexService.scope.join(' · ')}</span>
-            </div>
-          </aside>
         </div>
       </div>
 
@@ -388,38 +368,6 @@ function ServicesSection({ full = false }: { full?: boolean }) {
           </Link>
         </div>
       )}
-    </section>
-  )
-}
-
-function NetworkFeature() {
-  return (
-    <section className="network-feature">
-      <div className="network-art-stage" aria-hidden="true">
-        <Image
-          src="/services/networking.jpg"
-          alt=""
-          fill
-          sizes="(max-width: 960px) 100vw, 50vw"
-          className="network-art-image"
-        />
-      </div>
-      <div className="network-copy reveal-block">
-        <p className="eyebrow">Infrastructure, interconnected</p>
-        <h2>
-          Every system.
-          <br />
-          <span>Working as one.</span>
-        </h2>
-        <p>
-          We bring networks, cloud, security and people together into one
-          dependable technology foundation—designed around the way your business
-          actually works.
-        </p>
-        <Link href="/about" className="text-link">
-          Meet Infyzen <ArrowUpRight size={16} />
-        </Link>
-      </div>
     </section>
   )
 }
@@ -675,7 +623,6 @@ function HomePage() {
         </div>
       </div>
       <ServicesSection />
-      <NetworkFeature />
       <Partners />
       <AboutBlock />
       <Enquiry />
@@ -852,9 +799,6 @@ function ServiceDetail({ service }: { service: ServiceItem }) {
   return (
     <>
       <section className="detail-hero">
-        <div className="detail-image-bg">
-          <ServiceProductVisual slug={service.slug} />
-        </div>
         <motion.div
           className="detail-copy"
           initial={{ opacity: 0, y: 22 }}
@@ -881,6 +825,13 @@ function ServiceDetail({ service }: { service: ServiceItem }) {
             Discuss your requirements <ArrowUpRight size={16} />
           </Link>
         </motion.div>
+        <div className="detail-visual-panel" aria-hidden="true">
+          <ServiceProductVisual slug={service.slug} />
+          <div className="detail-visual-caption">
+            <span>{service.chapter} · {service.discipline}</span>
+            <strong>{service.title}</strong>
+          </div>
+        </div>
       </section>
 
       <section className="detail-support section-pad">
